@@ -32,3 +32,12 @@
 **What I changed:** I chose to apply all three transforms to both correct and buggy code. I also raised questions about invalid verdicts, McNemar pairing, reproducibility, and preserving the original failure behavior in buggy variants, with ChatGPT's assistance. These questions led to changes in the experimental methodology before implementation.
 
 **What the AI could not do:** Claude initially proposed a McNemar decision rule without identifying the bias introduced by comparing a majority verdict with a single transformed verdict. It only identified and addressed this issue after I raised a question about exactly which outcomes would be paired.
+
+## 2026-12-06 · 8:59 PM — Step 1: project scaffold (Claude Code)
+- **Did:** Used Claude Code to scaffold the package: 8 stub modules mapped to PREREGISTRATION sections, CLAUDE.md with standing rules, pinned requirements, README skeleton, placeholder test. Created a virtual environment; placeholder test passes (Python 3.13.1).
+- **Expected:** I expected Claude Code to create the basic project structure according to the pre-registration, without implementing any experimental logic yet. I also expected it to follow the rules in CLAUDE.md and ask for approval before making changes.
+- **Happened:** Claude Code proposed a plan and waited for approval, as the rules require. It asked whether the HumanEval file should be committed or downloaded.
+- **Changes I made to its plan:** (1) Commit a copy of HumanEval under data/ instead of downloading and gitignoring it, so reruns work offline and the SHA-256 matches a file in the repo. (2) Required it to verify that each pinned version exists before writing requirements.txt; it confirmed all four with pip index. Both suggestions came from discussing the plan with Claude in chat. I agreed with the first because keeping the dataset in the repository improves reproducibility, and with the second because verifying dependency versions beforehand avoids unnecessary installation issues later.
+- **Checks:** Copied file's SHA-256 matches the original (b796127e…); 164 records. `.venv/` correctly ignored.
+- **Still to verify:** The file's hash against the official openai/human-eval release, before Amendment 1.
+- **Next:** Step 2: load HumanEval and select the 20 problems.
