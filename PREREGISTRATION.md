@@ -3,7 +3,7 @@
 Written and committed before any model run. Later changes are added as dated
 amendments at the bottom, never edited in place.
 
-Date committed: [fill in after pushing, with the commit link]
+Date committed: 2026-12-06 — https://github.com/saniyajadhav12/judgecheck/commit/e46d1ff
 
 ## 1. Question
 Does Gemini's correctness verdict on HumanEval functions change after
