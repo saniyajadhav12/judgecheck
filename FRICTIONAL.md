@@ -44,3 +44,12 @@
 
 ## 2026-12-06 · 9:18 PM — Correction
 - Corrected the times on the repo, Option A, pre-registration, and Step 1 entries to match the commit history (git log). I had originally written estimated times. Entries marked ~ are estimates bounded by commit times.
+
+## 2026-12-06 · 9:30 PM — Step 2: data loader and selection order (Claude Code)
+- **Did:** Claude Code implemented the HumanEval loader, file hash, and the pre-registered selection order, plus an `order` CLI command that writes results/selection_order.json. 9 tests pass.
+- **Expected:** I expected the loader to read the dataset and generate a reproducible selection order using the pre-registered seed and sampling method.
+- **Happened:** The loader and CLI command worked successfully, but Claude Code identified a difference between my implementation prompt and the pre-registration.
+- **Changes I made:** My prompt (drafted with Claude in chat) used `len(task_ids)` as the sample size, but §3 says `164`. Claude Code flagged the mismatch. I chose to follow §3 exactly because the pre-registration is the source of truth. Even though both expressions produce the same result for this dataset, following the documented rule makes the implementation easier to audit.
+- **Checks:** Text sort confirmed (HumanEval/10 before HumanEval/2); a test fails if the code's expression differs from PREREGISTRATION.md. Claude (chat) independently recomputed the first 25 IDs on Python 3.12.3; they match my run on 3.13.1. First IDs: 31, 3, 123, 77, 46.
+- **Not done yet:** Final 20 problems. Eligibility needs the semantic runner and bug injection.
+- **Next:** Step 3: per-assertion semantic runner.
