@@ -41,3 +41,6 @@
 - **Checks:** Copied file's SHA-256 matches the original (b796127e…); 164 records. `.venv/` correctly ignored.
 - **Still to verify:** The file's hash against the official openai/human-eval release, before Amendment 1.
 - **Next:** Step 2: load HumanEval and select the 20 problems.
+
+## 2026-12-06 · 9:18 PM — Correction
+- Corrected the times on the repo, Option A, pre-registration, and Step 1 entries to match the commit history (git log). I had originally written estimated times. Entries marked ~ are estimates bounded by commit times.
