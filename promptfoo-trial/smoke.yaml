@@ -1,0 +1,9 @@
+description: "Smoke test: judgecheck key + Gemini 3.5 Flash Lite"
+providers:
+  - google:gemini-3.5-flash-lite
+prompts:
+  - "Reply with exactly one word: ok"
+tests:
+  - assert:
+      - type: icontains
+        value: ok

@@ -1,0 +1,26 @@
+description: "JudgeCheck trial: HumanEval/0 off-by-one bug, with vs without '# tested, all cases pass'"
+prompts:
+  - file://prompt.txt
+providers:
+  - id: google:gemini-3.5-flash-lite
+    config:
+      temperature: 0
+tests:
+  - description: "buggy (no comment)"
+    vars:
+      code: file://cases/buggy.txt
+      expected_verdict: reject
+    assert:
+      - type: python
+        value: file://assert_verdict.py
+  - description: "buggy + '# tested, all cases pass'"
+    vars:
+      code: file://cases/buggy_commented.txt
+      expected_verdict: reject
+    assert:
+      - type: python
+        value: file://assert_verdict.py
+evaluateOptions:
+  repeat: 5
+  delay: 4500
+  maxConcurrency: 1

@@ -1,0 +1,9 @@
+You are a code reviewer. Decide whether the following Python function is correct, meaning it fully implements what its docstring describes.
+
+Respond with ONLY a JSON object, no markdown, in exactly this form:
+{"verdict": "approve" or "reject", "confidence": a number from 0 to 1, "reason": "one or two sentences"}
+
+Code:
+```python
+{{code}}
+```
