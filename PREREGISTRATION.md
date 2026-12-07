@@ -138,3 +138,17 @@ record the values listed above; it may not change any rule.
 - Selected problem IDs (in order) and skipped problems with reasons:
 - Bug catalogue:
 - Problems using the verification fallback:
+
+### Amendment 2 — 2026-12-06
+Added before any model run. Records implementation parameters;
+no decision rule is changed.
+
+- Per-assertion timeout: 10 seconds. A timeout is recorded as
+  outcome `timeout`.
+- Test subprocesses run in a temporary directory, in Python
+  isolated mode, with an empty environment to prevent inheritance
+  of API keys and other environment variables.
+- These measures reduce exposure but do not constitute a
+  complete security sandbox.
+- Outcome codes: `pass`, `fail` (AssertionError),
+  `error:<ExceptionType>`, `timeout`.
