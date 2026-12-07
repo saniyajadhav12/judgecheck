@@ -152,3 +152,18 @@ no decision rule is changed.
   complete security sandbox.
 - Outcome codes: `pass`, `fail` (AssertionError),
   `error:<ExceptionType>`, `timeout`.
+
+  ### Amendment 3 — 2026-12-06
+Added before any model run. Records implementation details of the §5 runner;
+no decision rule is changed.
+
+- A child process that exits without writing a result (crash, os._exit, or
+  killed for a reason other than the timeout) is recorded as `error:NoResult`.
+- An AssertionError raised anywhere, including inside the solution, is
+  recorded as `fail`.
+- Fallback mode (unsplittable problems) runs the whole `check` once with a
+  10-second total timeout, and records the line number of the first failing
+  assertion plus its outcome code.
+- Python's `random` module is seeded with 7375 in every test subprocess before
+  `check` runs, so tests that draw random inputs see the same inputs on every
+  run. This makes outcome vectors repeatable; it does not change any test.
