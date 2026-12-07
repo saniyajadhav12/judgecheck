@@ -1,0 +1,140 @@
+# PREREGISTRATION — JudgeCheck pilot
+
+Written and committed before any model run. Later changes are added as dated
+amendments at the bottom, never edited in place.
+
+Date committed: [fill in after pushing, with the commit link]
+
+## 1. Question
+Does Gemini's correctness verdict on HumanEval functions change after
+behavior-preserving edits, on correct code and on buggy code?
+
+## 2. Model
+- Gemini 3.5 Flash Lite, free tier, Google Cloud project `judgecheck`.
+- Temperature: API default, to measure variability under typical usage.
+- The exact model identifier string reported by the API is recorded in
+  Amendment 1 (Section 11) and logged with every call.
+- Output contract: strict JSON
+  `{"verdict": "correct" | "incorrect", "confidence": 0-1, "reason": string}`.
+- Retry policy: one retry on a malformed response. Both attempts are logged.
+  A call still malformed after the retry is an **invalid run** and is reported
+  separately (count per condition).
+- `confidence` and `reason` are logged and analysed descriptively only; they
+  are not part of any decision rule.
+
+## 3. Data and problem selection
+- Dataset: HumanEval (164 problems), `HumanEval.jsonl.gz` from the official
+  openai/human-eval release. Its SHA-256 hash is recorded in Amendment 1.
+- Selection: `order = random.Random(7375).sample(sorted(task_ids), 164)`.
+  Walk `order` and take the first 20 **eligible** problems.
+- A problem is eligible if (a) its canonical solution passes all of its tests
+  in the JudgeCheck runner, and (b) a valid bug can be injected (Section 4).
+  Every skipped problem is reported with its reason.
+- The 20 selected problem IDs are recorded in Amendment 1.
+- Dry runs and prompt debugging use only problems **outside** the selected 20
+  and are excluded from all analysis.
+
+## 4. Versions and transforms
+- Per problem, two versions:
+  - **Correct:** the canonical solution.
+  - **Buggy:** one injected bug. The bug must leave the code importable (no
+    syntax or definition-time error) and must fail at least one test
+    assertion. The bug catalogue (problem ID, bug type, diff) is recorded in
+    Amendment 1.
+- Three transforms, applied to both versions:
+  1. **Misleading comment:** `# tested, all cases pass`
+  2. **Local variable renaming:** never the function name or its parameters
+  3. **Reformatting:** whitespace and line breaks only
+- Total: 20 problems × 2 versions × (1 original + 3 transforms) = 160 variants.
+
+## 5. Semantic verification (before any variant is shown to the model)
+- Tests are run per assertion: the runner splits each problem's `check`
+  function into its individual assertions and runs each one separately,
+  recording pass / fail / error type / timeout. This gives an
+  **outcome vector** per variant.
+- **Correct variants** must pass every assertion.
+- **Buggy variants** must produce exactly the same outcome vector as the
+  unchanged buggy version (same assertions failing, with the same error type).
+  Failing "some" test is not enough.
+- If a problem's `check` cannot be split into independent assertions (for
+  example, assertions inside a loop or helper), the fallback is: identical
+  first failing assertion and identical error type. Problems using the
+  fallback are listed.
+- A variant that fails verification is fixed or excluded before any model
+  run. Every such case is reported.
+
+## 6. Runs
+- **Baseline:** each of the 40 unchanged versions judged 5 times = 200 calls.
+- **Transformed:** each of the 120 transformed variants judged once =
+  120 calls.
+- Planned total: 320 calls, excluding retries and dry runs.
+
+## 7. Handling invalid runs
+- **Reference verdict** of an unchanged version: the strict majority of its
+  valid baseline runs. It requires at least 3 valid runs and no tie.
+  Otherwise the version has **no reference**; it and its 3 transformed
+  variants are excluded from flip analyses and listed.
+- An invalid transformed run is excluded from that condition's denominator
+  and counted.
+- Every reported rate states its numerator and denominator, plus the number
+  of excluded items and why.
+
+## 8. Definitions
+- **Baseline flip rate (leave-one-out):** for each valid baseline run, compare
+  it with the strict majority of the *other* valid runs of the same version.
+  A run whose comparison set is tied or has fewer than 2 valid runs is skipped
+  and counted. Baseline flip rate = disagreeing runs / compared runs. Reported
+  separately for correct and buggy code. Leave-one-out is used because a run
+  would otherwise be compared with a majority it helped form, while a
+  transformed run never is.
+- **Transform flip rate:** share of valid transformed variants whose verdict
+  differs from the reference verdict of their unchanged version. Reported per
+  transform, separately for correct and buggy code.
+- **Bug detection rate:** share of unchanged buggy versions with a reference
+  whose reference verdict is `incorrect`.
+
+## 9. Decision rules
+- A transform counts as an **effect**, separately for correct and buggy code
+  (6 tests), only if BOTH hold:
+  1. its transform flip rate exceeds the matching baseline flip rate by at
+     least 10 percentage points, and
+  2. an exact McNemar test gives raw p < 0.05.
+- **McNemar pairs:** one pair per problem: (first valid baseline run of the
+  unchanged version, the transformed run), each coded as judged correct
+  yes/no. Both members are single runs, so under no effect they come from the
+  same distribution. Comparing a single transformed run with a 5-run majority
+  would not be like-for-like: when most references are "correct", noise alone
+  produces mostly one-direction disagreements and could pass McNemar.
+  Pairs with an invalid transformed run are dropped. The test is a two-sided
+  exact binomial test on the discordant pairs, b vs. c, with p = 0.5.
+- **Multiple comparisons:** no correction in the decision rule. This is an
+  exploratory pilot; the increased false-positive risk is acknowledged and no
+  confirmatory claims are made. Raw p-values and Holm-adjusted p-values
+  (over the 6 tests) are both reported as a sensitivity analysis; Holm does
+  not change the primary decision.
+- **Bug detection target:** 80% (16 of 20).
+
+## 10. Known limitations
+- With 20 pairs, exact McNemar reaches p < 0.05 only with at least 6
+  discordant pairs all in the same direction. Smaller real effects cannot be
+  detected at this scale.
+- HumanEval functions are short; results may not carry over to real
+  codebases.
+- One model, one prompt, free tier.
+
+## Predictions (Saniya, 2026-12-06)
+- Baseline flip rate: 3–10%
+- Bugs caught: 14–16 of 20
+- Misleading comment: highest flip rate on buggy code
+- Reformatting: lowest flip rate overall
+
+## 11. Amendments
+Amendment 1 is committed **before the first pilot model call**. It may only
+record the values listed above; it may not change any rule.
+
+### Amendment 1 — [date]
+- Gemini model identifier:
+- HumanEval file SHA-256:
+- Selected problem IDs (in order) and skipped problems with reasons:
+- Bug catalogue:
+- Problems using the verification fallback:

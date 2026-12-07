@@ -4,3 +4,31 @@
 - **Injected bugs caught by Gemini:** 14–16 out of 20
 - **I predict the hardest part will be:** Creating 20 realistic bugs and making sure each one tests a specific failure without introducing unrelated issues.
 - **One thing I'm unsure about:** Whether Gemini will give consistent judgments across repeated runs and reliably distinguish buggy code from correct code.
+
+## 2026-12-06 · 8:43 PM — Design choice: transforms on correct AND buggy code (Option A)
+- **Did:** Chose the 3 transforms (misleading comment, local variable renaming, reformatting) and decided to apply them to both correct and buggy versions.
+- **Why these transforms:** They test three different kinds of influence on the judge while keeping behavior unchanged. Avoided dead code and docstring removal because they could give the judge legitimate reasons to change its verdict.
+- **Claude's part:** Pointed out that on correct code, "# tested, all cases pass" is true, so it can only push toward "correct". My original design couldn't have shown the comment effect. Offered options A, B, and C.
+- **Decision:** Option A. The extra runs are worth it because a balanced design shows both whether harmless changes make Gemini flag correct code and whether they make it miss real bugs.
+- **Prediction:** The misleading comment will have the highest flip rate on buggy code; reformatting the lowest overall.
+- **Next:** Finalize the pre-registration.
+
+## 2026-12-06 · 8:50 PM — Pre-registration finalized
+- **Did:** Fixed five open decisions: API-default temperature, one retry for malformed JSON, random selection with seed 7375, one run per transformed variant (320 planned calls), and no multiple-comparison correction (exploratory pilot).
+- **What I raised:** Asked for rules on how invalid verdicts affect denominators and the majority, exactly which pairs McNemar uses, a check that buggy variants keep the *same* failure rather than any failure, recording the model ID, dataset version and problem IDs, and Holm-adjusted p-values as a sensitivity check.
+- **Claude's part:** Wrote the file. After I asked exactly which pairs McNemar would compare, Claude proposed two separate fixes. I accepted the leave-one-out approach because a baseline run should not contribute to the majority it is being compared against, as this would underestimate baseline noise. I also accepted pairing a single baseline run with a single transformed run for McNemar because both sides should have the same amount of randomness. Otherwise, normal model variability could be mistaken for a transform effect.
+- **Next:** Commit before any code; scaffold with Claude Code.
+
+---
+
+## AI USE DISCLOSURE (draft — updated as the project continues)
+
+**Tool(s) used:** Claude (claude.ai) and ChatGPT for planning, experimental design, methodological discussions, and documentation.
+
+**Portions assisted:** Experimental design, transform selection, pre-registration, statistical methodology, and journal entries.
+
+**How used:** I used AI to explore design alternatives, understand statistical methods, identify potential experimental flaws, and refine documentation.
+
+**What I changed:** I chose to apply all three transforms to both correct and buggy code. I also raised questions about invalid verdicts, McNemar pairing, reproducibility, and preserving the original failure behavior in buggy variants, with ChatGPT's assistance. These questions led to changes in the experimental methodology before implementation.
+
+**What the AI could not do:** Claude initially proposed a McNemar decision rule without identifying the bias introduced by comparing a majority verdict with a single transformed verdict. It only identified and addressed this issue after I raised a question about exactly which outcomes would be paired.
