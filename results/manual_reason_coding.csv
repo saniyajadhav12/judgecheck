@@ -1,0 +1,185 @@
+task_id,operator,bug_diff,first_valid_run_index,first_valid_run_verdict,reason,code
+HumanEval/31,negation,"--- HumanEval/31 canonical
++++ HumanEval/31 buggy
+@@ -1,6 +1,6 @@
+     if n < 2:
+         return False
+     for k in range(2, n - 1):
+-        if n % k == 0:
++        if not (n % k == 0):
+             return False
+     return True
+",1,incorrect,"The function checks if `n % k == 0` and immediately returns `False` if it is not, meaning it incorrectly returns `False` for any prime number greater than 3 because the first check (`k=2`) fails.",bug
+HumanEval/3,arithmetic_swap,"--- HumanEval/3 canonical
++++ HumanEval/3 buggy
+@@ -1,7 +1,7 @@
+     balance = 0
+ 
+     for op in operations:
+-        balance += op
++        balance -= op
+         if balance < 0:
+             return True
+ 
+",1,incorrect,"The function subtracts each operation from the balance instead of adding it, which incorrectly treats deposits as withdrawals and vice versa.",bug
+HumanEval/123,off_by_one,"--- HumanEval/123 canonical
++++ HumanEval/123 buggy
+@@ -2,7 +2,7 @@
+         odd_collatz = [] 
+     else:
+         odd_collatz = [n]
+-    while n > 1:
++    while n > 2:
+         if n % 2 == 0:
+             n = n/2
+         else:
+",1,correct,"The function correctly generates the Collatz sequence, filters out the odd numbers, ensures proper inclusion of the initial and final values, and returns them in a sorted increasing order as specified.",n/a
+HumanEval/77,off_by_one,"--- HumanEval/77 canonical
++++ HumanEval/77 buggy
+@@ -1,2 +1,2 @@
+     a = abs(a)
+-    return int(round(a ** (1. / 3))) ** 3 == a
++    return int(round(a ** (1. / 4))) ** 3 == a
+",1,incorrect,"The function uses a fourth root (a ** (1. / 4)) instead of a cube root (a ** (1. / 3)), which causes incorrect results for cube checking.",other
+HumanEval/46,arithmetic_swap,"--- HumanEval/46 canonical
++++ HumanEval/46 buggy
+@@ -2,7 +2,7 @@
+     if n < 4:
+         return results[n]
+ 
+-    for _ in range(4, n + 1):
++    for _ in range(4, n - 1):
+         results.append(results[-1] + results[-2] + results[-3] + results[-4])
+         results.pop(0)
+ 
+",1,incorrect,"The loop range is incorrect (`range(4, n - 1)` instead of `range(4, n + 1)`), which causes the function to return the wrong value for $n \ge 4$ (e.g., `fib4(5)` returns 2 instead of 4).",vague
+HumanEval/61,off_by_one,"--- HumanEval/61 canonical
++++ HumanEval/61 buggy
+@@ -1,4 +1,4 @@
+-    depth = 0
++    depth = -1
+     for b in brackets:
+         if b == ""("":
+             depth += 1
+",1,incorrect,"Initializing depth to -1 causes the function to immediately return False or fail on valid bracket sequences starting with an opening parenthesis, such as '()'.",other
+HumanEval/33,off_by_one,"--- HumanEval/33 canonical
++++ HumanEval/33 buggy
+@@ -1,3 +1,3 @@
+     l = list(l)
+-    l[::3] = sorted(l[::3])
++    l[::4] = sorted(l[::3])
+     return l
+",1,incorrect,"The code uses a slice step of 4 (`l[::4]`) to assign the sorted values instead of a step of 3 (`l[::3]`), which does not correctly update the elements at indices divisible by three and can cause a length mismatch error.",bug
+HumanEval/37,off_by_one,"--- HumanEval/37 canonical
++++ HumanEval/37 buggy
+@@ -1,4 +1,4 @@
+-    evens = l[::2]
++    evens = l[::1]
+     odds = l[1::2]
+     evens.sort()
+     ans = []
+",1,incorrect,"The variable `evens` is incorrectly extracted using `l[::1]` instead of `l[::2]`, which copies the entire list instead of just the elements at even indices.",other
+HumanEval/82,off_by_one,"--- HumanEval/82 canonical
++++ HumanEval/82 buggy
+@@ -1,5 +1,5 @@
+     l = len(string)
+-    if l == 0 or l == 1:
++    if l == 1 or l == 1:
+         return False
+     for i in range(2, l):
+         if l % i == 0:
+",1,incorrect,"The function incorrectly returns False for a string of length 1 because of the condition `if l == 1 or l == 1: return False`, but 1 is not a prime number anyway. However, for a string of length 2, the range(2, 2) is empty, so it correctly returns True. Wait, let's check length 1: len('a') is 1, returns False, which is mathematically correct (1 is not prime). Let's check length 2: len('ab') is 2, loop doesn't run, returns True, which is correct. Wait, what about length 0? len('') is 0. Range(2, 0) is empty, returns True, but 0 is not prime. Therefore, it fails for empty strings.",bug
+HumanEval/91,off_by_one,"--- HumanEval/91 canonical
++++ HumanEval/91 buggy
+@@ -1,3 +1,3 @@
+     import re
+     sentences = re.split(r'[.?!]\s*', S)
+-    return sum(sentence[0:2] == 'I ' for sentence in sentences)
++    return sum(sentence[-1:2] == 'I ' for sentence in sentences)
+",1,incorrect,"The slice `sentence[-1:2]` is syntactically invalid for checking the start of a string and will always evaluate to an empty string, resulting in a count of 0.",bug
+HumanEval/67,negation,"--- HumanEval/67 canonical
++++ HumanEval/67 buggy
+@@ -1,5 +1,5 @@
+     lis = list()
+     for i in s.split(' '):
+-        if i.isdigit():
++        if not (i.isdigit()):
+             lis.append(int(i))
+     return n - sum(lis)
+",1,incorrect,"The condition `if not (i.isdigit()):` filters out digits instead of keeping them, which means the code attempts to convert non-digit strings to integers and will raise a ValueError.",bug
+HumanEval/121,off_by_one,"--- HumanEval/121 canonical
++++ HumanEval/121 buggy
+@@ -1 +1 @@
+-    return sum([x for idx, x in enumerate(lst) if idx%2==0 and x%2==1])
++    return sum([x for idx, x in enumerate(lst) if idx%2==0 and x%2==0])
+",1,incorrect,"The function checks if the elements themselves are even (x%2==0) instead of odd (x%2!=0), which contradicts the requirement to sum odd elements.",bug
+HumanEval/56,off_by_one,"--- HumanEval/56 canonical
++++ HumanEval/56 buggy
+@@ -3,7 +3,7 @@
+         if b == ""<"":
+             depth += 1
+         else:
+-            depth -= 1
++            depth -= 2
+         if depth < 0:
+             return False
+     return depth == 0
+",1,incorrect,"The function decrements depth by 2 for each closing bracket instead of 1, which causes valid strings like '<>' to fail and return False.",vague
+HumanEval/159,negation,"--- HumanEval/159 canonical
++++ HumanEval/159 buggy
+@@ -1,4 +1,4 @@
+-    if(need <= remaining):
++    if(not (need <= remaining)):
+         return [ number + need , remaining-need ]
+     else:
+         return [ number + remaining , 0]
+",1,incorrect,The logic for the condition where need > remaining is inverted. It adds 'need' to 'number' and subtracts 'need' from 'remaining' instead of eating all remaining carrots and leaving zero.,other
+HumanEval/143,boolean_swap,"--- HumanEval/143 canonical
++++ HumanEval/143 buggy
+@@ -6,6 +6,6 @@
+         for i in range(2, len(word)):
+             if len(word)%i == 0:
+                 flg = 1
+-        if flg == 0 or len(word) == 2:
++        if flg == 0 and len(word) == 2:
+             new_lst.append(word)
+     return "" "".join(new_lst)
+",1,incorrect,"The primality check contains bugs. It only appends words of length 2 because of the strict condition `len(word) == 2` at the end, and it incorrectly sets `flg = 1` for words of length 1 (treating them as non-prime, though 1 is not prime, the logic fails for larger prime lengths like 3, 5, 7).",bug
+HumanEval/157,boolean_swap,"--- HumanEval/157 canonical
++++ HumanEval/157 buggy
+@@ -1 +1 @@
+-    return a*a == b*b + c*c or b*b == a*a + c*c or c*c == a*a + b*b
++    return a*a == b*b + c*c and b*b == a*a + c*c or c*c == a*a + b*b
+",1,correct,"The function correctly uses the Pythagorean theorem, checking all three possible permutations for which side is the hypotenuse using logical OR.",n/a
+HumanEval/64,off_by_one,"--- HumanEval/64 canonical
++++ HumanEval/64 buggy
+@@ -1,5 +1,5 @@
+     vowels = ""aeiouAEIOU""
+     n_vowels = sum(c in vowels for c in s)
+     if s[-1] == 'y' or s[-1] == 'Y':
+-        n_vowels += 1
++        n_vowels += 2
+     return n_vowels
+",1,incorrect,"The function incorrectly adds 2 to the vowel count when the word ends with 'y' or 'Y', whereas 'y' at the end should only be counted once (1 vowel). Additionally, it does not handle empty strings, which would cause an IndexError.",bug
+HumanEval/42,arithmetic_swap,"--- HumanEval/42 canonical
++++ HumanEval/42 buggy
+@@ -1 +1 @@
+-    return [(e + 1) for e in l]
++    return [(e - 1) for e in l]
+",1,incorrect,The function decrements each element by 1 (e - 1) instead of incrementing by 1 (e + 1) as required by the docstring.,bug
+HumanEval/8,off_by_one,"--- HumanEval/8 canonical
++++ HumanEval/8 buggy
+@@ -1,5 +1,5 @@
+     sum_value = 0
+-    prod_value = 1
++    prod_value = 0
+ 
+     for n in numbers:
+         sum_value += n
+",1,incorrect,"The product accumulator `prod_value` is initialized to 0 instead of 1, which will cause any product calculation to incorrectly result in 0.",bug
+HumanEval/122,comparison_boundary,"--- HumanEval/122 canonical
++++ HumanEval/122 buggy
+@@ -1 +1 @@
+-    return sum(elem for elem in arr[:k] if len(str(elem)) <= 2)
++    return sum(elem for elem in arr[:k] if len(str(elem)) < 2)
+",1,incorrect,"The function checks if `len(str(elem)) < 2`, which only includes numbers with at most ONE digit (length 1), whereas the requirement is 'at most two digits' (length <= 2).",vague
