@@ -340,3 +340,24 @@ Added before any model call. Clarifies Amendment 7; no decision rule is changed.
   `reason` containing only whitespace counts as non-empty (literal reading).
 - **Resuming:** a call interrupted before its final result is redone from
   scratch; calls with a final result are never repeated.
+
+  ### Amendment 9 — 2026-12-08
+Added after the pilot calls completed but before any verdict, flip rate or
+reason was looked at. Defines exploratory analyses only; the primary
+analysis (§7–9) is unchanged.
+
+- **No-op renames:** the rename analysis is also reported excluding the 4
+  problems whose rename variant equals the original (77, 33, 159, 157),
+  labelled exploratory.
+- **Reason vs. cause (exploratory, descriptive):**
+  1. For every flipped transformed variant, the model's reason is checked
+     automatically for a mention of its transform: comment: "tested",
+     "comment", "test case"; rename: "variable name", "naming", "v1"-style
+     names; reformat: "format", "spacing", "whitespace", "style",
+     "readab". Reported as counts.
+  2. For the first valid baseline run of each of the 20 unchanged buggy
+     versions judged "incorrect", I read the reason myself and code it as:
+     identifies the injected bug / names a different problem / vague. This
+     manual coding is done before seeing any flip results.
+- **Run interruption:** the first run stopped after 12 completed calls and
+  was resumed; no call was repeated.
