@@ -240,3 +240,21 @@ the solution body (correct or buggy), never the prompt.
 **Structural check (in addition to §5 tests):** the comment and reformatting
 variants must parse to exactly the same AST as their original; the renaming
 variant must parse to the same AST after applying the rename map.
+
+### Amendment 6 — 2026-12-07
+Added before any variant is built and before any model run. Clarifies
+Amendment 5 by choosing its literal reading; no decision rule is changed.
+
+- Reformatting, blank lines: one blank line is inserted between every pair
+  of consecutive top-level statements, even where a blank line already
+  exists (an existing single blank line becomes two).
+- Reformatting, trailing whitespace: whitespace that is not between two
+  tokens (trailing spaces, whitespace-only lines) is left unchanged.
+- Reformatting, required spaces: a space between two tokens is kept when
+  both are names, keywords or numbers (e.g. `0 or` stays, since `0or` does
+  not parse); every other space between tokens on a line is removed.
+  f-strings are left unchanged.
+- Renaming: scope-aware; a name is renamed only where it refers to a
+  variable bound in the body. "Order of first appearance" means first
+  occurrence in the body text. Any collision with an existing `vN` name is
+  reported, not resolved silently.
