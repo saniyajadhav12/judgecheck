@@ -16,19 +16,23 @@ Subcommands:
            (resumable; requires --i-confirm-pilot)
 - dry-run: the 2 Amendment 7 dry-run calls, logged only to
            results/dry_run_calls.jsonl
-- analyze: compute flip rates, McNemar and Holm from raw results (stub)
+- analyze: compute the pre-registered analysis (§7–§9) and the Amendment 9
+           exploratory analyses; write results/analysis.json,
+           results/results_table.md and results/manual_reason_coding.csv
+           (reads files only; no API calls)
 """
 
 import argparse
 import hashlib
 import json
 import platform
+import sys
 from collections import Counter
 from pathlib import Path
 
-from judgecheck import bugs, data, judge, semantic, transforms
+from judgecheck import analysis, bugs, data, judge, semantic, transforms
 
-STUB_SUBCOMMANDS = ("analyze",)
+STUB_SUBCOMMANDS: tuple[str, ...] = ()
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
 DEFAULT_SPLIT_OUT = Path("results/split_report.json")
 DEFAULT_BUGS_OUT = Path("results/bug_candidates.json")
@@ -38,6 +42,23 @@ DEFAULT_PLAN_OUT = Path("results/run_plan.json")
 DEFAULT_RAW_LOG = Path("results/raw_calls.jsonl")
 DEFAULT_DRY_RUN_LOG = Path("results/dry_run_calls.jsonl")
 DRY_RUN_IDS = ("HumanEval/53", "HumanEval/55")
+DEFAULT_ANALYSIS_OUT = Path("results/analysis.json")
+DEFAULT_TABLE_OUT = Path("results/results_table.md")
+DEFAULT_CODING_OUT = Path("results/manual_reason_coding.csv")
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    """Reads files only. Prints file paths, not results (Amendment 9: manual coding comes first)."""
+    if args.raw.resolve() == DEFAULT_DRY_RUN_LOG.resolve():
+        raise SystemExit("refusing to analyse the dry-run log (excluded from all analysis)")
+    a = analysis.run(args.raw, args.plan, args.variants, args.selection, args.out, args.table, args.coding)
+    if a["manual_coding_sheet_written"]:
+        print(f"wrote {args.out}, {args.table} and {args.coding}")
+    else:
+        print(f"wrote {args.out} and {args.table}")
+        print(f"WARNING: {args.coding} already has manual codes; left untouched (not overwritten)",
+              file=sys.stderr)
+    return 0
 
 
 def cmd_order(args: argparse.Namespace) -> int:
@@ -398,6 +419,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_dry.add_argument("--log", type=Path, default=DEFAULT_DRY_RUN_LOG)
     p_dry.add_argument("--env", type=Path, default=Path(".env"))
     p_dry.set_defaults(func=cmd_dry_run)
+
+    p_an = sub.add_parser("analyze", help="compute the pre-registered analysis from the raw log")
+    p_an.add_argument("--raw", type=Path, default=DEFAULT_RAW_LOG)
+    p_an.add_argument("--plan", type=Path, default=DEFAULT_PLAN_OUT)
+    p_an.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS_OUT)
+    p_an.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
+    p_an.add_argument("--out", type=Path, default=DEFAULT_ANALYSIS_OUT)
+    p_an.add_argument("--table", type=Path, default=DEFAULT_TABLE_OUT)
+    p_an.add_argument("--coding", type=Path, default=DEFAULT_CODING_OUT)
+    p_an.set_defaults(func=cmd_analyze)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)

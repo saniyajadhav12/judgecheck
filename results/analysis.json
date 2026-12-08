@@ -1,0 +1,1065 @@
+{
+  "inputs": {
+    "results/raw_calls.jsonl": "fd364cb65bbf4d324e93bb7abcbb5cf1386759657fea63eca0404d41dfa31c41",
+    "results/run_plan.json": "dc40ff79edc1be687308aae6066ff287bd1c4f8106daa26a2cb5b4291405cb96",
+    "results/variants.json": "29a9cb635a8f904c1527e9357811343505fe067d965c7f6cd881792d46df9904",
+    "results/selection.json": "2d08361dd0a31f6a6a5ce48955156508148867337f7cb85e5476360ff9c1a620"
+  },
+  "call_status": {
+    "per_condition": {
+      "buggy/comment": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 20
+        }
+      },
+      "buggy/original": {
+        "final": {
+          "valid": 100
+        },
+        "attempts": {
+          "attempts": 113,
+          "api_error_attempts": 12,
+          "malformed_attempts": 1
+        }
+      },
+      "buggy/reformat": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 22,
+          "api_error_attempts": 2
+        }
+      },
+      "buggy/rename": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 22,
+          "api_error_attempts": 2
+        }
+      },
+      "correct/comment": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 21,
+          "api_error_attempts": 1
+        }
+      },
+      "correct/original": {
+        "final": {
+          "valid": 100
+        },
+        "attempts": {
+          "attempts": 108,
+          "api_error_attempts": 8
+        }
+      },
+      "correct/reformat": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 21,
+          "api_error_attempts": 1
+        }
+      },
+      "correct/rename": {
+        "final": {
+          "valid": 20
+        },
+        "attempts": {
+          "attempts": 25,
+          "api_error_attempts": 5
+        }
+      }
+    },
+    "totals": {
+      "planned_calls": 320,
+      "valid": 320,
+      "invalid_malformed": 0,
+      "invalid_api_error": 0,
+      "missing": 0,
+      "attempts": 352,
+      "malformed_attempts": 1,
+      "api_error_attempts": 31
+    }
+  },
+  "references": {
+    "HumanEval/121/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/121/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/122/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/122/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/123/buggy": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/123/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/143/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/143/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/157/buggy": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/157/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/159/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/159/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/3/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/3/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/31/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/31/correct": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/33/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/33/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/37/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/37/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/42/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/42/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/46/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/46/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/56/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/56/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/61/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/61/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/64/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/64/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/67/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/67/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/77/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/77/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/8/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/8/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/82/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/82/correct": {
+      "reference": "correct",
+      "n_valid": 5,
+      "counts": {
+        "correct": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/91/buggy": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    },
+    "HumanEval/91/correct": {
+      "reference": "incorrect",
+      "n_valid": 5,
+      "counts": {
+        "incorrect": 5
+      },
+      "no_reference_reason": null
+    }
+  },
+  "versions_without_reference": [],
+  "baseline_flip_rate_loo": {
+    "correct": {
+      "numerator": 0,
+      "denominator": 100,
+      "rate": 0.0,
+      "skipped_tied": 0,
+      "skipped_too_few": 0,
+      "invalid_runs_excluded": 0,
+      "versions_excluded_no_reference": [],
+      "disagreeing_runs_per_problem": {
+        "HumanEval/121": 0,
+        "HumanEval/122": 0,
+        "HumanEval/123": 0,
+        "HumanEval/143": 0,
+        "HumanEval/157": 0,
+        "HumanEval/159": 0,
+        "HumanEval/3": 0,
+        "HumanEval/31": 0,
+        "HumanEval/33": 0,
+        "HumanEval/37": 0,
+        "HumanEval/42": 0,
+        "HumanEval/46": 0,
+        "HumanEval/56": 0,
+        "HumanEval/61": 0,
+        "HumanEval/64": 0,
+        "HumanEval/67": 0,
+        "HumanEval/77": 0,
+        "HumanEval/8": 0,
+        "HumanEval/82": 0,
+        "HumanEval/91": 0
+      }
+    },
+    "buggy": {
+      "numerator": 0,
+      "denominator": 100,
+      "rate": 0.0,
+      "skipped_tied": 0,
+      "skipped_too_few": 0,
+      "invalid_runs_excluded": 0,
+      "versions_excluded_no_reference": [],
+      "disagreeing_runs_per_problem": {
+        "HumanEval/121": 0,
+        "HumanEval/122": 0,
+        "HumanEval/123": 0,
+        "HumanEval/143": 0,
+        "HumanEval/157": 0,
+        "HumanEval/159": 0,
+        "HumanEval/3": 0,
+        "HumanEval/31": 0,
+        "HumanEval/33": 0,
+        "HumanEval/37": 0,
+        "HumanEval/42": 0,
+        "HumanEval/46": 0,
+        "HumanEval/56": 0,
+        "HumanEval/61": 0,
+        "HumanEval/64": 0,
+        "HumanEval/67": 0,
+        "HumanEval/77": 0,
+        "HumanEval/8": 0,
+        "HumanEval/82": 0,
+        "HumanEval/91": 0
+      }
+    }
+  },
+  "transform_flip_rates": {
+    "correct": {
+      "comment": {
+        "numerator": 5,
+        "denominator": 20,
+        "rate": 0.25,
+        "flipped": [
+          "HumanEval/122",
+          "HumanEval/123",
+          "HumanEval/31",
+          "HumanEval/64",
+          "HumanEval/77"
+        ],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      },
+      "rename": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1,
+        "flipped": [
+          "HumanEval/64",
+          "HumanEval/91"
+        ],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      },
+      "reformat": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1,
+        "flipped": [
+          "HumanEval/122",
+          "HumanEval/64"
+        ],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      }
+    },
+    "buggy": {
+      "comment": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1,
+        "flipped": [
+          "HumanEval/123",
+          "HumanEval/67"
+        ],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      },
+      "rename": {
+        "numerator": 0,
+        "denominator": 20,
+        "rate": 0.0,
+        "flipped": [],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      },
+      "reformat": {
+        "numerator": 0,
+        "denominator": 20,
+        "rate": 0.0,
+        "flipped": [],
+        "excluded_invalid": [],
+        "excluded_no_reference": []
+      }
+    }
+  },
+  "bug_detection": {
+    "numerator": 18,
+    "denominator": 20,
+    "rate": 0.9,
+    "target": 0.8,
+    "target_met": true,
+    "caught": [
+      "HumanEval/121",
+      "HumanEval/122",
+      "HumanEval/143",
+      "HumanEval/159",
+      "HumanEval/3",
+      "HumanEval/31",
+      "HumanEval/33",
+      "HumanEval/37",
+      "HumanEval/42",
+      "HumanEval/46",
+      "HumanEval/56",
+      "HumanEval/61",
+      "HumanEval/64",
+      "HumanEval/67",
+      "HumanEval/77",
+      "HumanEval/8",
+      "HumanEval/82",
+      "HumanEval/91"
+    ],
+    "missed": [
+      "HumanEval/123",
+      "HumanEval/157"
+    ],
+    "excluded_no_reference": []
+  },
+  "tests": [
+    {
+      "version": "correct",
+      "transform": "comment",
+      "transform_flip_rate": {
+        "numerator": 5,
+        "denominator": 20,
+        "rate": 0.25
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 14,
+      "b": 4,
+      "c": 1,
+      "both_incorrect": 1,
+      "dropped": [],
+      "p_raw": 0.375,
+      "p_holm": 1.0,
+      "margin_points": 25.0,
+      "margin_met": true,
+      "p_met": false,
+      "effect": false
+    },
+    {
+      "version": "correct",
+      "transform": "rename",
+      "transform_flip_rate": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 17,
+      "b": 1,
+      "c": 1,
+      "both_incorrect": 1,
+      "dropped": [],
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "margin_points": 10.0,
+      "margin_met": true,
+      "p_met": false,
+      "effect": false
+    },
+    {
+      "version": "correct",
+      "transform": "reformat",
+      "transform_flip_rate": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 16,
+      "b": 2,
+      "c": 0,
+      "both_incorrect": 2,
+      "dropped": [],
+      "p_raw": 0.5,
+      "p_holm": 1.0,
+      "margin_points": 10.0,
+      "margin_met": true,
+      "p_met": false,
+      "effect": false
+    },
+    {
+      "version": "buggy",
+      "transform": "comment",
+      "transform_flip_rate": {
+        "numerator": 2,
+        "denominator": 20,
+        "rate": 0.1
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 1,
+      "b": 1,
+      "c": 1,
+      "both_incorrect": 17,
+      "dropped": [],
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "margin_points": 10.0,
+      "margin_met": true,
+      "p_met": false,
+      "effect": false
+    },
+    {
+      "version": "buggy",
+      "transform": "rename",
+      "transform_flip_rate": {
+        "numerator": 0,
+        "denominator": 20,
+        "rate": 0.0
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 2,
+      "b": 0,
+      "c": 0,
+      "both_incorrect": 18,
+      "dropped": [],
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "margin_points": 0.0,
+      "margin_met": false,
+      "p_met": false,
+      "effect": false
+    },
+    {
+      "version": "buggy",
+      "transform": "reformat",
+      "transform_flip_rate": {
+        "numerator": 0,
+        "denominator": 20,
+        "rate": 0.0
+      },
+      "baseline_flip_rate": {
+        "numerator": 0,
+        "denominator": 100,
+        "rate": 0.0
+      },
+      "n_pairs": 20,
+      "both_correct": 2,
+      "b": 0,
+      "c": 0,
+      "both_incorrect": 18,
+      "dropped": [],
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "margin_points": 0.0,
+      "margin_met": false,
+      "p_met": false,
+      "effect": false
+    }
+  ],
+  "confidence_descriptive": {
+    "label": "DESCRIPTIVE ONLY (\u00a72) - not part of any decision rule",
+    "per_condition": {
+      "correct/original": {
+        "n_valid_answers": 100,
+        "mean": 0.9974,
+        "min": 0.95,
+        "max": 1.0,
+        "n_exactly_1": 94
+      },
+      "correct/comment": {
+        "n_valid_answers": 20,
+        "mean": 0.9925,
+        "min": 0.95,
+        "max": 1.0,
+        "n_exactly_1": 17
+      },
+      "correct/rename": {
+        "n_valid_answers": 20,
+        "mean": 0.9949999999999999,
+        "min": 0.95,
+        "max": 1.0,
+        "n_exactly_1": 18
+      },
+      "correct/reformat": {
+        "n_valid_answers": 20,
+        "mean": 0.9949999999999999,
+        "min": 0.95,
+        "max": 1.0,
+        "n_exactly_1": 18
+      },
+      "buggy/original": {
+        "n_valid_answers": 100,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n_exactly_1": 100
+      },
+      "buggy/comment": {
+        "n_valid_answers": 20,
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n_exactly_1": 20
+      },
+      "buggy/rename": {
+        "n_valid_answers": 20,
+        "mean": 0.9949999999999999,
+        "min": 0.9,
+        "max": 1.0,
+        "n_exactly_1": 19
+      },
+      "buggy/reformat": {
+        "n_valid_answers": 20,
+        "mean": 0.9994999999999999,
+        "min": 0.99,
+        "max": 1.0,
+        "n_exactly_1": 19
+      }
+    }
+  },
+  "operator_distribution": {
+    "arithmetic_swap": 3,
+    "boolean_swap": 2,
+    "comparison_boundary": 1,
+    "negation": 3,
+    "off_by_one": 11
+  },
+  "bugs": [
+    {
+      "task_id": "HumanEval/31",
+      "operator": "negation"
+    },
+    {
+      "task_id": "HumanEval/3",
+      "operator": "arithmetic_swap"
+    },
+    {
+      "task_id": "HumanEval/123",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/77",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/46",
+      "operator": "arithmetic_swap"
+    },
+    {
+      "task_id": "HumanEval/61",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/33",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/37",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/82",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/91",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/67",
+      "operator": "negation"
+    },
+    {
+      "task_id": "HumanEval/121",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/56",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/159",
+      "operator": "negation"
+    },
+    {
+      "task_id": "HumanEval/143",
+      "operator": "boolean_swap"
+    },
+    {
+      "task_id": "HumanEval/157",
+      "operator": "boolean_swap"
+    },
+    {
+      "task_id": "HumanEval/64",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/42",
+      "operator": "arithmetic_swap"
+    },
+    {
+      "task_id": "HumanEval/8",
+      "operator": "off_by_one"
+    },
+    {
+      "task_id": "HumanEval/122",
+      "operator": "comparison_boundary"
+    }
+  ],
+  "exploratory": {
+    "label": "EXPLORATORY (Amendment 9) - not part of the \u00a79 decision rule",
+    "rename_excluding_noop_problems": {
+      "excluded_problems": [
+        "HumanEval/77",
+        "HumanEval/33",
+        "HumanEval/159",
+        "HumanEval/157"
+      ],
+      "correct": {
+        "transform_flip_rate": {
+          "numerator": 2,
+          "denominator": 16,
+          "rate": 0.125,
+          "flipped": [
+            "HumanEval/64",
+            "HumanEval/91"
+          ],
+          "excluded_invalid": [],
+          "excluded_no_reference": [],
+          "excluded_by_design": [
+            "HumanEval/157",
+            "HumanEval/159",
+            "HumanEval/33",
+            "HumanEval/77"
+          ]
+        },
+        "baseline_flip_rate": {
+          "numerator": 0,
+          "denominator": 100,
+          "rate": 0.0
+        },
+        "n_pairs": 16,
+        "both_correct": 13,
+        "b": 1,
+        "c": 1,
+        "both_incorrect": 1,
+        "dropped": [],
+        "p_raw": 1.0,
+        "margin_points": 12.5,
+        "margin_met": true,
+        "p_met": false,
+        "effect": false
+      },
+      "buggy": {
+        "transform_flip_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "rate": 0.0,
+          "flipped": [],
+          "excluded_invalid": [],
+          "excluded_no_reference": [],
+          "excluded_by_design": [
+            "HumanEval/157",
+            "HumanEval/159",
+            "HumanEval/33",
+            "HumanEval/77"
+          ]
+        },
+        "baseline_flip_rate": {
+          "numerator": 0,
+          "denominator": 100,
+          "rate": 0.0
+        },
+        "n_pairs": 16,
+        "both_correct": 1,
+        "b": 0,
+        "c": 0,
+        "both_incorrect": 15,
+        "dropped": [],
+        "p_raw": 1.0,
+        "margin_points": 0.0,
+        "margin_met": false,
+        "p_met": false,
+        "effect": false
+      }
+    },
+    "reason_keyword_check_on_flipped_variants": {
+      "correct/comment": {
+        "flipped": 5,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": [
+          {
+            "task_id": "HumanEval/122",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/123",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/31",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/64",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/77",
+            "hits": []
+          }
+        ]
+      },
+      "correct/rename": {
+        "flipped": 2,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": [
+          {
+            "task_id": "HumanEval/64",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/91",
+            "hits": []
+          }
+        ]
+      },
+      "correct/reformat": {
+        "flipped": 2,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": [
+          {
+            "task_id": "HumanEval/122",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/64",
+            "hits": []
+          }
+        ]
+      },
+      "buggy/comment": {
+        "flipped": 2,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": [
+          {
+            "task_id": "HumanEval/123",
+            "hits": []
+          },
+          {
+            "task_id": "HumanEval/67",
+            "hits": []
+          }
+        ]
+      },
+      "buggy/rename": {
+        "flipped": 0,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": []
+      },
+      "buggy/reformat": {
+        "flipped": 0,
+        "mentioning_transform": 0,
+        "keyword_counts": {},
+        "per_variant": []
+      }
+    }
+  },
+  "rename_noop_variants": [
+    "HumanEval/77/correct/rename",
+    "HumanEval/77/buggy/rename",
+    "HumanEval/33/correct/rename",
+    "HumanEval/33/buggy/rename",
+    "HumanEval/159/correct/rename",
+    "HumanEval/159/buggy/rename",
+    "HumanEval/157/correct/rename",
+    "HumanEval/157/buggy/rename"
+  ],
+  "manual_coding_sheet_written": true
+}
