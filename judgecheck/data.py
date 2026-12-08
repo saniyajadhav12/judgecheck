@@ -15,6 +15,7 @@ import gzip
 import hashlib
 import json
 import random
+from dataclasses import asdict
 from pathlib import Path
 
 DEFAULT_DATA_PATH = Path("data/HumanEval.jsonl.gz")
@@ -75,6 +76,49 @@ def selection_order(task_ids: list[str], seed: int = SELECTION_SEED) -> list[str
     return order
 
 
-def select_problems(problems: list[dict], n: int = N_PROBLEMS) -> tuple[list[dict], list[dict]]:
-    """Walk the selection order and return (selected, skipped_with_reasons)."""
-    raise NotImplementedError
+def select_problems(
+    problems: list[dict], order: list[str], n: int = N_PROBLEMS
+) -> tuple[list[dict], list[dict]]:
+    """Walk `order` and return (selected, skipped), stopping at n selected (§3, Amendment 4).
+
+    A problem is selected if its canonical solution passes every assertion
+    and inject_bug finds a valid bug; otherwise it is skipped with a reason.
+    `order` must be the pre-registered selection order (checked here).
+    """
+    from judgecheck import bugs, semantic  # local import: data.py stays light for loading
+
+    by_id = {p["task_id"]: p for p in problems}
+    if order != selection_order(list(by_id)):
+        raise ValueError("order does not match the pre-registered selection order")
+
+    selected, skipped = [], []
+    for position, task_id in enumerate(order, start=1):
+        if len(selected) == n:
+            break
+        problem = by_id[task_id]
+        canonical = semantic.outcome_vector(semantic.build_program(problem, problem["canonical_solution"]), problem)
+        if not semantic.verify_correct_variant(canonical):
+            skipped.append({"position": position, "task_id": task_id,
+                            "reason": "canonical solution fails", "canonical_outcomes": list(canonical.outcomes)})
+            continue
+        injection = bugs.inject_bug(problem)
+        if injection.bug is None:
+            skipped.append({"position": position, "task_id": task_id, "reason": injection.skip_reason,
+                            "n_candidates": injection.n_candidates, "n_tried": injection.n_tried,
+                            "rejections": dict(sorted(injection.rejections.items()))})
+            continue
+        selected.append({
+            "position": position,
+            "task_id": task_id,
+            "entry_point": problem["entry_point"],
+            "outcome_mode": canonical.mode,
+            "n_assertions": len(canonical.outcomes) if canonical.mode == "split" else None,
+            "uses_fallback": canonical.mode == "fallback",
+            "n_candidates": injection.n_candidates,
+            "n_tried": injection.n_tried,
+            "rejections": dict(sorted(injection.rejections.items())),
+            "bug": asdict(injection.bug),
+        })
+    if len(selected) < n:
+        raise ValueError(f"only {len(selected)} eligible problems in the whole order; need {n}")
+    return selected, skipped

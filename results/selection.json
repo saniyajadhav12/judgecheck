@@ -1,0 +1,701 @@
+{
+  "dataset_sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+  "python_version": "3.13.1",
+  "selection_expression": "order = random.Random(7375).sample(sorted(task_ids), 164)",
+  "bug_shuffle_expression": "random.Random(7375 + N).shuffle(candidates)  # candidates pre-sorted by sort_key",
+  "positions_examined": 23,
+  "n_selected": 20,
+  "selected_ids": [
+    "HumanEval/31",
+    "HumanEval/3",
+    "HumanEval/123",
+    "HumanEval/77",
+    "HumanEval/46",
+    "HumanEval/61",
+    "HumanEval/33",
+    "HumanEval/37",
+    "HumanEval/82",
+    "HumanEval/91",
+    "HumanEval/67",
+    "HumanEval/121",
+    "HumanEval/56",
+    "HumanEval/159",
+    "HumanEval/143",
+    "HumanEval/157",
+    "HumanEval/64",
+    "HumanEval/42",
+    "HumanEval/8",
+    "HumanEval/122"
+  ],
+  "operator_distribution": {
+    "arithmetic_swap": 3,
+    "boolean_swap": 2,
+    "comparison_boundary": 1,
+    "negation": 3,
+    "off_by_one": 11
+  },
+  "fallback_problems": [],
+  "skipped": [
+    {
+      "position": 6,
+      "task_id": "HumanEval/54",
+      "reason": "no candidates",
+      "n_candidates": 0,
+      "n_tried": 0,
+      "rejections": {}
+    },
+    {
+      "position": 12,
+      "task_id": "HumanEval/115",
+      "reason": "no candidates",
+      "n_candidates": 0,
+      "n_tried": 0,
+      "rejections": {}
+    },
+    {
+      "position": 19,
+      "task_id": "HumanEval/22",
+      "reason": "no candidates",
+      "n_candidates": 0,
+      "n_tried": 0,
+      "rejections": {}
+    }
+  ],
+  "selected": [
+    {
+      "position": 1,
+      "task_id": "HumanEval/31",
+      "entry_point": "is_prime",
+      "outcome_mode": "split",
+      "n_assertions": 13,
+      "uses_fallback": false,
+      "n_candidates": 15,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/31",
+        "operator": "negation",
+        "line": 4,
+        "col": 11,
+        "original": "n % k == 0",
+        "replacement": "not (n % k == 0)",
+        "diff": "--- HumanEval/31 canonical\n+++ HumanEval/31 buggy\n@@ -1,6 +1,6 @@\n     if n < 2:\n         return False\n     for k in range(2, n - 1):\n-        if n % k == 0:\n+        if not (n % k == 0):\n             return False\n     return True\n",
+        "buggy_body": "    if n < 2:\n        return False\n    for k in range(2, n - 1):\n        if not (n % k == 0):\n            return False\n    return True\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "pass",
+          "fail",
+          "fail",
+          "fail",
+          "pass",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 2,
+      "task_id": "HumanEval/3",
+      "entry_point": "below_zero",
+      "outcome_mode": "split",
+      "n_assertions": 6,
+      "uses_fallback": false,
+      "n_candidates": 9,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/3",
+        "operator": "arithmetic_swap",
+        "line": 4,
+        "col": 16,
+        "original": "+=",
+        "replacement": "-=",
+        "diff": "--- HumanEval/3 canonical\n+++ HumanEval/3 buggy\n@@ -1,7 +1,7 @@\n     balance = 0\n \n     for op in operations:\n-        balance += op\n+        balance -= op\n         if balance < 0:\n             return True\n \n",
+        "buggy_body": "    balance = 0\n\n    for op in operations:\n        balance -= op\n        if balance < 0:\n            return True\n\n    return False\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 3,
+      "task_id": "HumanEval/123",
+      "entry_point": "get_odd_collatz",
+      "outcome_mode": "split",
+      "n_assertions": 4,
+      "uses_fallback": false,
+      "n_candidates": 26,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/123",
+        "operator": "off_by_one",
+        "line": 5,
+        "col": 14,
+        "original": "1",
+        "replacement": "2",
+        "diff": "--- HumanEval/123 canonical\n+++ HumanEval/123 buggy\n@@ -2,7 +2,7 @@\n         odd_collatz = [] \n     else:\n         odd_collatz = [n]\n-    while n > 1:\n+    while n > 2:\n         if n % 2 == 0:\n             n = n/2\n         else:\n",
+        "buggy_body": "    if n%2==0:\n        odd_collatz = [] \n    else:\n        odd_collatz = [n]\n    while n > 2:\n        if n % 2 == 0:\n            n = n/2\n        else:\n            n = n*3 + 1\n            \n        if n%2 == 1:\n            odd_collatz.append(int(n))\n\n    return sorted(odd_collatz)\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "fail",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 4,
+      "task_id": "HumanEval/77",
+      "entry_point": "iscube",
+      "outcome_mode": "split",
+      "n_assertions": 8,
+      "uses_fallback": false,
+      "n_candidates": 4,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/77",
+        "operator": "off_by_one",
+        "line": 2,
+        "col": 32,
+        "original": "3",
+        "replacement": "4",
+        "diff": "--- HumanEval/77 canonical\n+++ HumanEval/77 buggy\n@@ -1,2 +1,2 @@\n     a = abs(a)\n-    return int(round(a ** (1. / 3))) ** 3 == a\n+    return int(round(a ** (1. / 4))) ** 3 == a\n",
+        "buggy_body": "    a = abs(a)\n    return int(round(a ** (1. / 4))) ** 3 == a\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 5,
+      "task_id": "HumanEval/46",
+      "entry_point": "fib4",
+      "outcome_mode": "split",
+      "n_assertions": 4,
+      "uses_fallback": false,
+      "n_candidates": 32,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/46",
+        "operator": "arithmetic_swap",
+        "line": 5,
+        "col": 24,
+        "original": "+",
+        "replacement": "-",
+        "diff": "--- HumanEval/46 canonical\n+++ HumanEval/46 buggy\n@@ -2,7 +2,7 @@\n     if n < 4:\n         return results[n]\n \n-    for _ in range(4, n + 1):\n+    for _ in range(4, n - 1):\n         results.append(results[-1] + results[-2] + results[-3] + results[-4])\n         results.pop(0)\n \n",
+        "buggy_body": "    results = [0, 0, 2, 0]\n    if n < 4:\n        return results[n]\n\n    for _ in range(4, n - 1):\n        results.append(results[-1] + results[-2] + results[-3] + results[-4])\n        results.pop(0)\n\n    return results[-1]\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 7,
+      "task_id": "HumanEval/61",
+      "entry_point": "correct_bracketing",
+      "outcome_mode": "split",
+      "n_assertions": 12,
+      "uses_fallback": false,
+      "n_candidates": 16,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/61",
+        "operator": "off_by_one",
+        "line": 1,
+        "col": 12,
+        "original": "0",
+        "replacement": "-1",
+        "diff": "--- HumanEval/61 canonical\n+++ HumanEval/61 buggy\n@@ -1,4 +1,4 @@\n-    depth = 0\n+    depth = -1\n     for b in brackets:\n         if b == \"(\":\n             depth += 1\n",
+        "buggy_body": "    depth = -1\n    for b in brackets:\n        if b == \"(\":\n            depth += 1\n        else:\n            depth -= 1\n        if depth < 0:\n            return False\n    return depth == 0\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 8,
+      "task_id": "HumanEval/33",
+      "entry_point": "sort_third",
+      "outcome_mode": "split",
+      "n_assertions": 7,
+      "uses_fallback": false,
+      "n_candidates": 4,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/33",
+        "operator": "off_by_one",
+        "line": 2,
+        "col": 8,
+        "original": "3",
+        "replacement": "4",
+        "diff": "--- HumanEval/33 canonical\n+++ HumanEval/33 buggy\n@@ -1,3 +1,3 @@\n     l = list(l)\n-    l[::3] = sorted(l[::3])\n+    l[::4] = sorted(l[::3])\n     return l\n",
+        "buggy_body": "    l = list(l)\n    l[::4] = sorted(l[::3])\n    return l\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError"
+        ]
+      }
+    },
+    {
+      "position": 9,
+      "task_id": "HumanEval/37",
+      "entry_point": "sort_even",
+      "outcome_mode": "split",
+      "n_assertions": 3,
+      "uses_fallback": false,
+      "n_candidates": 10,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/37",
+        "operator": "off_by_one",
+        "line": 1,
+        "col": 16,
+        "original": "2",
+        "replacement": "1",
+        "diff": "--- HumanEval/37 canonical\n+++ HumanEval/37 buggy\n@@ -1,4 +1,4 @@\n-    evens = l[::2]\n+    evens = l[::1]\n     odds = l[1::2]\n     evens.sort()\n     ans = []\n",
+        "buggy_body": "    evens = l[::1]\n    odds = l[1::2]\n    evens.sort()\n    ans = []\n    for e, o in zip(evens, odds):\n        ans.extend([e, o])\n    if len(evens) > len(odds):\n        ans.append(evens[-1])\n    return ans\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 10,
+      "task_id": "HumanEval/82",
+      "entry_point": "prime_length",
+      "outcome_mode": "split",
+      "n_assertions": 16,
+      "uses_fallback": false,
+      "n_candidates": 14,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/82",
+        "operator": "off_by_one",
+        "line": 2,
+        "col": 12,
+        "original": "0",
+        "replacement": "1",
+        "diff": "--- HumanEval/82 canonical\n+++ HumanEval/82 buggy\n@@ -1,5 +1,5 @@\n     l = len(string)\n-    if l == 0 or l == 1:\n+    if l == 1 or l == 1:\n         return False\n     for i in range(2, l):\n         if l % i == 0:\n",
+        "buggy_body": "    l = len(string)\n    if l == 1 or l == 1:\n        return False\n    for i in range(2, l):\n        if l % i == 0:\n            return False\n    return True\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 11,
+      "task_id": "HumanEval/91",
+      "entry_point": "is_bored",
+      "outcome_mode": "split",
+      "n_assertions": 7,
+      "uses_fallback": false,
+      "n_candidates": 4,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/91",
+        "operator": "off_by_one",
+        "line": 3,
+        "col": 24,
+        "original": "0",
+        "replacement": "-1",
+        "diff": "--- HumanEval/91 canonical\n+++ HumanEval/91 buggy\n@@ -1,3 +1,3 @@\n     import re\n     sentences = re.split(r'[.?!]\\s*', S)\n-    return sum(sentence[0:2] == 'I ' for sentence in sentences)\n+    return sum(sentence[-1:2] == 'I ' for sentence in sentences)\n",
+        "buggy_body": "    import re\n    sentences = re.split(r'[.?!]\\s*', S)\n    return sum(sentence[-1:2] == 'I ' for sentence in sentences)\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 13,
+      "task_id": "HumanEval/67",
+      "entry_point": "fruit_distribution",
+      "outcome_mode": "split",
+      "n_assertions": 7,
+      "uses_fallback": false,
+      "n_candidates": 2,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/67",
+        "operator": "negation",
+        "line": 3,
+        "col": 11,
+        "original": "i.isdigit()",
+        "replacement": "not (i.isdigit())",
+        "diff": "--- HumanEval/67 canonical\n+++ HumanEval/67 buggy\n@@ -1,5 +1,5 @@\n     lis = list()\n     for i in s.split(' '):\n-        if i.isdigit():\n+        if not (i.isdigit()):\n             lis.append(int(i))\n     return n - sum(lis)\n",
+        "buggy_body": "    lis = list()\n    for i in s.split(' '):\n        if not (i.isdigit()):\n            lis.append(int(i))\n    return n - sum(lis)\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError",
+          "error:ValueError"
+        ]
+      }
+    },
+    {
+      "position": 14,
+      "task_id": "HumanEval/121",
+      "entry_point": "solution",
+      "outcome_mode": "split",
+      "n_assertions": 7,
+      "uses_fallback": false,
+      "n_candidates": 9,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/121",
+        "operator": "off_by_one",
+        "line": 1,
+        "col": 68,
+        "original": "1",
+        "replacement": "0",
+        "diff": "--- HumanEval/121 canonical\n+++ HumanEval/121 buggy\n@@ -1 +1 @@\n-    return sum([x for idx, x in enumerate(lst) if idx%2==0 and x%2==1])\n+    return sum([x for idx, x in enumerate(lst) if idx%2==0 and x%2==0])\n",
+        "buggy_body": "    return sum([x for idx, x in enumerate(lst) if idx%2==0 and x%2==0])\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 15,
+      "task_id": "HumanEval/56",
+      "entry_point": "correct_bracketing",
+      "outcome_mode": "split",
+      "n_assertions": 12,
+      "uses_fallback": false,
+      "n_candidates": 16,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/56",
+        "operator": "off_by_one",
+        "line": 6,
+        "col": 21,
+        "original": "1",
+        "replacement": "2",
+        "diff": "--- HumanEval/56 canonical\n+++ HumanEval/56 buggy\n@@ -3,7 +3,7 @@\n         if b == \"<\":\n             depth += 1\n         else:\n-            depth -= 1\n+            depth -= 2\n         if depth < 0:\n             return False\n     return depth == 0\n",
+        "buggy_body": "    depth = 0\n    for b in brackets:\n        if b == \"<\":\n            depth += 1\n        else:\n            depth -= 2\n        if depth < 0:\n            return False\n    return depth == 0\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 16,
+      "task_id": "HumanEval/159",
+      "entry_point": "eat",
+      "outcome_mode": "split",
+      "n_assertions": 8,
+      "uses_fallback": false,
+      "n_candidates": 7,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/159",
+        "operator": "negation",
+        "line": 1,
+        "col": 7,
+        "original": "need <= remaining",
+        "replacement": "not (need <= remaining)",
+        "diff": "--- HumanEval/159 canonical\n+++ HumanEval/159 buggy\n@@ -1,4 +1,4 @@\n-    if(need <= remaining):\n+    if(not (need <= remaining)):\n         return [ number + need , remaining-need ]\n     else:\n         return [ number + remaining , 0]\n",
+        "buggy_body": "    if(not (need <= remaining)):\n        return [ number + need , remaining-need ]\n    else:\n        return [ number + remaining , 0]\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "fail",
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 17,
+      "task_id": "HumanEval/143",
+      "entry_point": "words_in_sentence",
+      "outcome_mode": "split",
+      "n_assertions": 7,
+      "uses_fallback": false,
+      "n_candidates": 20,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/143",
+        "operator": "boolean_swap",
+        "line": 9,
+        "col": 20,
+        "original": "or",
+        "replacement": "and",
+        "diff": "--- HumanEval/143 canonical\n+++ HumanEval/143 buggy\n@@ -6,6 +6,6 @@\n         for i in range(2, len(word)):\n             if len(word)%i == 0:\n                 flg = 1\n-        if flg == 0 or len(word) == 2:\n+        if flg == 0 and len(word) == 2:\n             new_lst.append(word)\n     return \" \".join(new_lst)\n",
+        "buggy_body": "    new_lst = []\n    for word in sentence.split():\n        flg = 0\n        if len(word) == 1:\n            flg = 1\n        for i in range(2, len(word)):\n            if len(word)%i == 0:\n                flg = 1\n        if flg == 0 and len(word) == 2:\n            new_lst.append(word)\n    return \" \".join(new_lst)\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "fail",
+          "fail",
+          "fail",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 18,
+      "task_id": "HumanEval/157",
+      "entry_point": "right_angle_triangle",
+      "outcome_mode": "split",
+      "n_assertions": 11,
+      "uses_fallback": false,
+      "n_candidates": 5,
+      "n_tried": 2,
+      "rejections": {
+        "no failing outcome": 1
+      },
+      "bug": {
+        "task_id": "HumanEval/157",
+        "operator": "boolean_swap",
+        "line": 1,
+        "col": 28,
+        "original": "or",
+        "replacement": "and",
+        "diff": "--- HumanEval/157 canonical\n+++ HumanEval/157 buggy\n@@ -1 +1 @@\n-    return a*a == b*b + c*c or b*b == a*a + c*c or c*c == a*a + b*b\n+    return a*a == b*b + c*c and b*b == a*a + c*c or c*c == a*a + b*b\n",
+        "buggy_body": "    return a*a == b*b + c*c and b*b == a*a + c*c or c*c == a*a + b*b\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 20,
+      "task_id": "HumanEval/64",
+      "entry_point": "vowels_count",
+      "outcome_mode": "split",
+      "n_assertions": 8,
+      "uses_fallback": false,
+      "n_candidates": 9,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/64",
+        "operator": "off_by_one",
+        "line": 4,
+        "col": 20,
+        "original": "1",
+        "replacement": "2",
+        "diff": "--- HumanEval/64 canonical\n+++ HumanEval/64 buggy\n@@ -1,5 +1,5 @@\n     vowels = \"aeiouAEIOU\"\n     n_vowels = sum(c in vowels for c in s)\n     if s[-1] == 'y' or s[-1] == 'Y':\n-        n_vowels += 1\n+        n_vowels += 2\n     return n_vowels\n",
+        "buggy_body": "    vowels = \"aeiouAEIOU\"\n    n_vowels = sum(c in vowels for c in s)\n    if s[-1] == 'y' or s[-1] == 'Y':\n        n_vowels += 2\n    return n_vowels\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "pass",
+          "fail",
+          "pass"
+        ]
+      }
+    },
+    {
+      "position": 21,
+      "task_id": "HumanEval/42",
+      "entry_point": "incr_list",
+      "outcome_mode": "split",
+      "n_assertions": 3,
+      "uses_fallback": false,
+      "n_candidates": 3,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/42",
+        "operator": "arithmetic_swap",
+        "line": 1,
+        "col": 15,
+        "original": "+",
+        "replacement": "-",
+        "diff": "--- HumanEval/42 canonical\n+++ HumanEval/42 buggy\n@@ -1 +1 @@\n-    return [(e + 1) for e in l]\n+    return [(e - 1) for e in l]\n",
+        "buggy_body": "    return [(e - 1) for e in l]\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "pass",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 22,
+      "task_id": "HumanEval/8",
+      "entry_point": "sum_product",
+      "outcome_mode": "split",
+      "n_assertions": 5,
+      "uses_fallback": false,
+      "n_candidates": 5,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/8",
+        "operator": "off_by_one",
+        "line": 2,
+        "col": 17,
+        "original": "1",
+        "replacement": "0",
+        "diff": "--- HumanEval/8 canonical\n+++ HumanEval/8 buggy\n@@ -1,5 +1,5 @@\n     sum_value = 0\n-    prod_value = 1\n+    prod_value = 0\n \n     for n in numbers:\n         sum_value += n\n",
+        "buggy_body": "    sum_value = 0\n    prod_value = 0\n\n    for n in numbers:\n        sum_value += n\n        prod_value *= n\n    return sum_value, prod_value\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "fail",
+          "pass",
+          "fail",
+          "fail"
+        ]
+      }
+    },
+    {
+      "position": 23,
+      "task_id": "HumanEval/122",
+      "entry_point": "add_elements",
+      "outcome_mode": "split",
+      "n_assertions": 5,
+      "uses_fallback": false,
+      "n_candidates": 3,
+      "n_tried": 1,
+      "rejections": {},
+      "bug": {
+        "task_id": "HumanEval/122",
+        "operator": "comparison_boundary",
+        "line": 1,
+        "col": 58,
+        "original": "<=",
+        "replacement": "<",
+        "diff": "--- HumanEval/122 canonical\n+++ HumanEval/122 buggy\n@@ -1 +1 @@\n-    return sum(elem for elem in arr[:k] if len(str(elem)) <= 2)\n+    return sum(elem for elem in arr[:k] if len(str(elem)) < 2)\n",
+        "buggy_body": "    return sum(elem for elem in arr[:k] if len(str(elem)) < 2)\n",
+        "outcome_mode": "split",
+        "outcomes": [
+          "fail",
+          "pass",
+          "fail",
+          "fail",
+          "pass"
+        ]
+      }
+    }
+  ]
+}

@@ -73,3 +73,10 @@ def test_cli_order_writes_json(tmp_path, task_ids):
     assert payload["dataset_sha256"] == EXPECTED_SHA256
     assert payload["python_version"]
     assert payload["order"] == data.selection_order(task_ids)
+
+
+def test_select_problems_rejects_non_preregistered_order():
+    records = data.load_humaneval(DATA_PATH)
+    ids = [r["task_id"] for r in records]
+    with pytest.raises(ValueError):
+        data.select_problems(records, sorted(ids))

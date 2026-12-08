@@ -6,7 +6,8 @@ Subcommands:
            results/split_report.json (parses only; runs no problem code)
 - bugs:    dry pass: count Amendment 4 mutation candidates per problem in
            results/bug_candidates.json (parses only; tests no candidate)
-- select: load HumanEval, select the 20 problems, report skips (stub)
+- select:  walk the selection order, select the 20 eligible problems with
+           their bugs, write results/selection.json
 - verify:  build variants and run semantic verification (stub)
 - run:     judge variants with Gemini, only when explicitly invoked (stub)
 - analyze: compute flip rates, McNemar and Holm from raw results (stub)
@@ -15,16 +16,16 @@ Subcommands:
 import argparse
 import json
 import platform
-from pathlib import Path
-
 from collections import Counter
+from pathlib import Path
 
 from judgecheck import bugs, data, semantic
 
-STUB_SUBCOMMANDS = ("select", "verify", "run", "analyze")
+STUB_SUBCOMMANDS = ("verify", "run", "analyze")
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
 DEFAULT_SPLIT_OUT = Path("results/split_report.json")
 DEFAULT_BUGS_OUT = Path("results/bug_candidates.json")
+DEFAULT_SELECTION_OUT = Path("results/selection.json")
 
 
 def cmd_order(args: argparse.Namespace) -> int:
@@ -117,6 +118,44 @@ def cmd_bugs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_select(args: argparse.Namespace) -> int:
+    order_file = json.loads(Path(args.order).read_text(encoding="utf-8"))
+    sha = data.file_sha256(args.data)
+    if order_file["dataset_sha256"] != sha:
+        raise ValueError(f"{args.order} was built from a different dataset file")
+    records = data.load_humaneval(args.data)
+    selected, skipped = data.select_problems(records, order_file["order"])
+
+    operators = Counter(s["bug"]["operator"] for s in selected)
+    payload = {
+        "dataset_sha256": sha,
+        "python_version": platform.python_version(),
+        "selection_expression": data.SELECTION_EXPRESSION,
+        "bug_shuffle_expression": bugs.SHUFFLE_EXPRESSION,
+        "positions_examined": selected[-1]["position"],
+        "n_selected": len(selected),
+        "selected_ids": [s["task_id"] for s in selected],
+        "operator_distribution": dict(sorted(operators.items())),
+        "fallback_problems": [s["task_id"] for s in selected if s["uses_fallback"]],
+        "skipped": skipped,
+        "selected": selected,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Wrote {out} (examined positions 1-{payload['positions_examined']})")
+    for s in selected:
+        print(f"  {s['position']:>3} {s['task_id']:<14} {s['bug']['operator']:<20} "
+              f"{s['bug']['original']!r} -> {s['bug']['replacement']!r}  (tried {s['n_tried']}/{s['n_candidates']})")
+    print(f"Skipped ({len(skipped)}):")
+    for k in skipped:
+        print(f"  {k['position']:>3} {k['task_id']:<14} {k['reason']}  {k.get('rejections', '')}")
+    print(f"Operators: {payload['operator_distribution']}")
+    print(f"Fallback problems: {payload['fallback_problems']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="judgecheck", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -135,6 +174,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_bugs.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
     p_bugs.add_argument("--out", type=Path, default=DEFAULT_BUGS_OUT)
     p_bugs.set_defaults(func=cmd_bugs)
+
+    p_select = sub.add_parser("select", help="select the 20 problems and their bugs")
+    p_select.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
+    p_select.add_argument("--order", type=Path, default=DEFAULT_ORDER_OUT)
+    p_select.add_argument("--out", type=Path, default=DEFAULT_SELECTION_OUT)
+    p_select.set_defaults(func=cmd_select)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)
