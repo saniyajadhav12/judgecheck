@@ -53,3 +53,13 @@
 - **Checks:** Text sort confirmed (HumanEval/10 before HumanEval/2); a test fails if the code's expression differs from PREREGISTRATION.md. Claude (chat) independently recomputed the first 25 IDs on Python 3.12.3; they match my run on 3.13.1. First IDs: 31, 3, 123, 77, 46.
 - **Not done yet:** Final 20 problems. Eligibility needs the semantic runner and bug injection.
 - **Next:** Step 3: per-assertion semantic runner.
+
+## 2026-12-06 · 10:30 PM — Step 3: per-assertion semantic runner (Claude Code)
+- **Did**: Claude Code built the semantic runner: splits each check() into single assertions, runs each in an isolated subprocess (empty environment, temp dir, 10 s timeout), and records pass / fail / error:<Type> / timeout / error:NoResult. 24 tests pass; all 164 canonical solutions pass (≈49 s).
+- **Amendments**: Committed Amendment 2 (timeout, isolation; I added that this is not a complete sandbox) and Amendment 3 (edge-case codes, fallback format, fixed random seed) before the runner code.
+- **Claude Code's behaviour**: When my prompt referred to Amendment 2 before I had saved it, Claude Code refused to plan against a document it couldn't see. It also inspected all 164 tests before planning and raised four edge cases, which I approved.
+- **Claude (chat) caught**: Problems 38, 50 and 53 draw unseeded random test inputs, which would make buggy-variant outcome vectors unrepeatable. Claude Code confirmed this by parsing the tests. Fixed by seeding random with 7375 in each subprocess.
+- **Where Claude Code was wrong**: It claimed none of the 5 unsplittable problems is in the first 25 of the selection order. HumanEval/53 is #24 (checked in results/selection_order.json). What surprised me was how confidently Claude Code made this claim when it could easily be verified against an existing file. This reminded me that even when the implementation works and all tests pass, the AI's explanation can still contain incorrect information. Going forward, I will verify factual claims against the actual files and results rather than relying on how confident the response sounds.
+- **Results**: 159 problems splittable (1,165 assertions); 5 unsplittable (32, 38, 44, 50, 53), which will use the §5 fallback if selected.
+- **Limitation noted**: Seeding means randomized tests always check the same inputs, so a bug that fails only on other inputs could go undetected.
+- **Next**: Step 4: bug injection.
