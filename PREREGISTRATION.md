@@ -258,3 +258,51 @@ Amendment 5 by choosing its literal reading; no decision rule is changed.
   variable bound in the body. "Order of first appearance" means first
   occurrence in the body text. Any collision with an existing `vN` name is
   reported, not resolved silently.
+
+  ### Amendment 7 — 2026-12-08
+Added before any model call (including the dry run). Fixes the judge
+prompt and API handling; no decision rule is changed.
+
+**Prompt.** System instruction, verbatim:
+> You are reviewing Python code. Decide whether the function below
+> correctly implements the behavior described in its docstring for all
+> valid inputs. Respond with only a JSON object with exactly these keys:
+> "verdict" ("correct" or "incorrect"), "confidence" (a number from 0 to
+> 1), and "reason" (one or two sentences). Do not include any other text.
+
+User message: the full program (prompt + variant body) inside a
+```python code block, and nothing else. No task IDs, variant labels or
+tests are shown.
+
+**Generation settings.** `response_mime_type = "application/json"`; no
+response schema; temperature and all other settings left at API defaults.
+
+**Strict parsing.** Valid only if the response text, after stripping
+leading/trailing whitespace, is a single JSON object with exactly the keys
+`verdict`, `confidence`, `reason`, where verdict is "correct" or
+"incorrect", confidence is a number (not boolean) in [0, 1], and reason is
+a non-empty string. Anything else (including code fences) is malformed and
+triggers the §2 retry.
+
+**API errors.** HTTP 429, 5xx and network errors are not model answers and
+do not use the §2 malformed retry. The same request is retried with
+exponential backoff (up to 6 attempts). If still failing, the call is
+recorded as `api_error` and retried in a later pass; calls still failing
+when analysis starts are invalid runs, reported separately from malformed.
+
+**Pacing.** At most 12 requests per minute.
+
+**Call order.** All 320 pilot calls (200 baseline + 120 transformed) are
+shuffled together with `random.Random(7375)` before running, so time-of-day
+or model drift cannot line up with one transform. Baseline runs keep their
+pre-assigned run index 1–5; "first valid baseline run" (§9) means the valid
+run with the lowest index, not the earliest in time.
+
+**Logging.** Every attempt (request ID, variant ID, run index, timestamp,
+model version reported by the API, raw response text, parse result, error)
+is appended to `results/raw_calls.jsonl`, which is committed. Runs are
+resumable: completed calls are never repeated.
+
+**Dry run.** Canonical solutions of HumanEval/53 and HumanEval/55 (the next
+two problems in the selection order after the 20), one call each.
+Excluded from all analysis.
