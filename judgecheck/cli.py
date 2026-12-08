@@ -4,6 +4,8 @@ Subcommands:
 - order:   write the pre-registered selection order to results/selection_order.json
 - split-report: write how each problem's check splits into assertions to
            results/split_report.json (parses only; runs no problem code)
+- bugs:    dry pass: count Amendment 4 mutation candidates per problem in
+           results/bug_candidates.json (parses only; tests no candidate)
 - select: load HumanEval, select the 20 problems, report skips (stub)
 - verify:  build variants and run semantic verification (stub)
 - run:     judge variants with Gemini, only when explicitly invoked (stub)
@@ -15,11 +17,14 @@ import json
 import platform
 from pathlib import Path
 
-from judgecheck import data, semantic
+from collections import Counter
+
+from judgecheck import bugs, data, semantic
 
 STUB_SUBCOMMANDS = ("select", "verify", "run", "analyze")
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
 DEFAULT_SPLIT_OUT = Path("results/split_report.json")
+DEFAULT_BUGS_OUT = Path("results/bug_candidates.json")
 
 
 def cmd_order(args: argparse.Namespace) -> int:
@@ -78,6 +83,40 @@ def cmd_split_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bugs(args: argparse.Namespace) -> int:
+    records = data.load_humaneval(args.data)
+    problems, totals = {}, Counter()
+    for r in records:
+        cands = bugs.generate_candidates(r["prompt"], r["canonical_solution"])
+        by_op = Counter(c.operator for c in cands)
+        totals.update(by_op)
+        problems[r["task_id"]] = {"n_candidates": len(cands), "by_operator": dict(sorted(by_op.items()))}
+
+    zero = [t for t, p in problems.items() if p["n_candidates"] == 0]
+    payload = {
+        "dataset_sha256": data.file_sha256(args.data),
+        "shuffle_expression": bugs.SHUFFLE_EXPRESSION,
+        "totals": {
+            "problems": len(problems),
+            "candidates": sum(totals.values()),
+            "by_operator": dict(sorted(totals.items())),
+            "problems_with_no_candidates": len(zero),
+        },
+        "problems_with_no_candidates": zero,
+        "problems": problems,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Wrote {out}")
+    print(f"Candidates: {sum(totals.values())} across {len(problems)} problems")
+    for op, n in sorted(totals.items()):
+        print(f"  {op}: {n}")
+    print(f"Problems with no candidates ({len(zero)}): {', '.join(zero)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="judgecheck", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -91,6 +130,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_split.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
     p_split.add_argument("--out", type=Path, default=DEFAULT_SPLIT_OUT)
     p_split.set_defaults(func=cmd_split_report)
+
+    p_bugs = sub.add_parser("bugs", help="dry pass: count mutation candidates per problem")
+    p_bugs.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
+    p_bugs.add_argument("--out", type=Path, default=DEFAULT_BUGS_OUT)
+    p_bugs.set_defaults(func=cmd_bugs)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)

@@ -6,7 +6,9 @@ the one place where problem code is executed. Never import it from the
 main process.
 
 Job file (JSON): program, test_src, entry_point, keep (list of statement
-indices into check's body, or null to run the whole check), result_path.
+indices into check's body, or null to run the whole check), result_path,
+and optional definitions_only (true: execute the program's definitions
+only, without running check).
 Result file (JSON): {"outcome": <code>, "line": <int or null>}, where code
 is "pass", "fail" (AssertionError), or "error:<ExceptionType>". "line" is
 the line in check where the first failure happened.
@@ -20,6 +22,10 @@ import sys
 TEST_FILENAME = "<test>"
 PROGRAM_FILENAME = "<program>"
 RANDOM_SEED = 7375
+
+
+class _DefinitionsOnlyDone(Exception):
+    """Raised to stop after the program's definitions executed cleanly."""
 
 
 def _check_line(tb):
@@ -39,6 +45,8 @@ def main(job_path):
     try:
         namespace = {"__name__": "__judgecheck_candidate__"}
         exec(compile(job["program"], PROGRAM_FILENAME, "exec"), namespace)
+        if job.get("definitions_only"):
+            raise _DefinitionsOnlyDone
 
         module = ast.parse(job["test_src"], filename=TEST_FILENAME)
         if job["keep"] is not None:
@@ -48,6 +56,8 @@ def main(job_path):
 
         random.seed(RANDOM_SEED)  # Amendment 3
         namespace["check"](namespace[job["entry_point"]])
+    except _DefinitionsOnlyDone:
+        result = {"outcome": "pass", "line": None}
     except AssertionError:  # Amendment 3: anywhere, including inside the solution
         result = {"outcome": "fail", "line": _check_line(sys.exc_info()[2])}
     except BaseException as exc:  # noqa: BLE001 - every exception becomes an outcome code

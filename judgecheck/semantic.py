@@ -95,7 +95,14 @@ def split_check_assertions(test_src: str) -> SplitResult:
     return SplitResult(True, cases=tuple(cases))
 
 
-def _run_child(program: str, test_src: str, entry_point: str, keep, timeout: float) -> tuple[str, int | None]:
+def _run_child(
+    program: str,
+    test_src: str,
+    entry_point: str,
+    keep,
+    timeout: float,
+    definitions_only: bool = False,
+) -> tuple[str, int | None]:
     """Run one job in a fresh isolated subprocess and return (outcome, line)."""
     with tempfile.TemporaryDirectory(prefix="judgecheck-") as tmp:
         tmp_path = Path(tmp)
@@ -107,6 +114,7 @@ def _run_child(program: str, test_src: str, entry_point: str, keep, timeout: flo
             "entry_point": entry_point,
             "keep": None if keep is None else list(keep),
             "result_path": str(result_path),
+            "definitions_only": definitions_only,
         }
         job_path.write_text(json.dumps(job), encoding="utf-8")
         try:
@@ -141,15 +149,44 @@ def run_assertion_in_subprocess(
     return outcome
 
 
-def outcome_vector(program: str, problem: dict, timeout: float = TIMEOUT_SECONDS) -> OutcomeVector:
-    """Return the outcome vector of `program` against `problem`'s tests."""
+def check_definitions(program: str, timeout: float = TIMEOUT_SECONDS) -> str:
+    """Compile and execute only the program's definitions in an isolated subprocess.
+
+    Returns "pass", "error:<Type>" (e.g. error:SyntaxError), "timeout" or
+    "error:NoResult". check is not run.
+    """
+    outcome, _ = _run_child(program, "", "", None, timeout, definitions_only=True)
+    return outcome
+
+
+def outcome_code(entry: str) -> str:
+    """Return the bare outcome code of a vector entry ("line 5: fail" -> "fail")."""
+    if entry.startswith("line "):
+        return entry.split(": ", 1)[1]
+    return entry
+
+
+def outcome_vector(
+    program: str,
+    problem: dict,
+    timeout: float = TIMEOUT_SECONDS,
+    stop_on: frozenset[str] = frozenset(),
+) -> OutcomeVector:
+    """Return the outcome vector of `program` against `problem`'s tests.
+
+    If stop_on is given, stop at the first outcome code in it and return the
+    partial vector (used to reject invalid bug candidates early; never for
+    verification).
+    """
     test_src, entry_point = problem["test"], problem["entry_point"]
     split = split_check_assertions(test_src)
     if split.splittable:
-        outcomes = tuple(
-            run_assertion_in_subprocess(program, test_src, case, entry_point, timeout) for case in split.cases
-        )
-        return OutcomeVector("split", outcomes)
+        outcomes = []
+        for case in split.cases:
+            outcomes.append(run_assertion_in_subprocess(program, test_src, case, entry_point, timeout))
+            if outcomes[-1] in stop_on:
+                break
+        return OutcomeVector("split", tuple(outcomes))
 
     outcome, line = _run_child(program, test_src, entry_point, None, timeout)
     if outcome == "pass":
