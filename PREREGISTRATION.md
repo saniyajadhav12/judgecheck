@@ -167,3 +167,50 @@ no decision rule is changed.
 - Python's `random` module is seeded with 7375 in every test subprocess before
   `check` runs, so tests that draw random inputs see the same inputs on every
   run. This makes outcome vectors repeatable; it does not change any test.
+
+  ### Amendment 4 — 2026-12-07
+Added before any bug is generated and before any model run. Defines how the
+one bug per problem (§4) is chosen; no decision rule is changed.
+
+**Method:** automatic seeded mutation, so no bug is chosen by hand.
+
+**Scope:** only the canonical solution body is mutated, including any nested
+functions or lambdas defined inside it. The prompt (signature, docstring and
+any helper functions defined in the prompt) is never mutated.
+
+**Operators** (each candidate is one small edit):
+1. `comparison_boundary`: `<`→`<=`, `<=`→`<`, `>`→`>=`, `>=`→`>`
+2. `off_by_one`: an integer literal `n` becomes `n + 1`, and separately
+   `n - 1`. The literal's digits are replaced by the new value (e.g. `2`→`3`).
+   In `-n`, only `n` changes. If `n - 1` is negative it is written as `-1`.
+   Booleans are excluded.
+3. `arithmetic_swap`: `+`↔`-`, in binary operations and augmented
+   assignments (`+=`↔`-=`)
+4. `boolean_swap`: `and`↔`or`. One candidate per `and`/`or` token, so in
+   `a and b and c` each `and` is a separate candidate.
+5. `negation`: remove an existing unary `not`; `not in`→`in`; `is not`→`is`;
+   or wrap the condition of an `if`/`elif`/`while`/conditional expression in
+   `not (...)`. Comprehension filters and `assert` statements are excluded.
+6. `constant_swap`: `True`↔`False`
+
+**Minimal edit:** only the mutated token(s) change; every other character of
+the body is identical to the canonical solution. The diff is recorded.
+
+**Candidate order:** all candidates are sorted by (line, column, operator
+name, replacement text), then shuffled with `random.Random(7375 + N)`, where
+N is the problem's number (e.g. 53 for HumanEval/53). Candidates are tested
+in that order; the first valid one is the problem's bug. The number of
+candidates and the number tried are recorded.
+
+**Valid bug:** all of the following must hold:
+- the mutated program compiles and its definitions execute without error in
+  an isolated subprocess (no syntax or import failure);
+- at least one outcome is `fail` or `error:<Type>`; for §4, an
+  `error:<Type>` outcome counts as failing that assertion;
+- no outcome is `timeout` or `error:NoResult`.
+
+**No valid bug:** the problem is ineligible, skipped with the reason
+recorded, and selection continues in the pre-registered order (§3).
+
+**Reporting:** the distribution of selected operators across the final 20
+problems is reported in the analysis.
