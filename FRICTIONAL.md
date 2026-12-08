@@ -1,3 +1,80 @@
+# FRICTIONAL.md — JudgeCheck
+
+Saniya Jadhav · INFO 7375 · Final Project
+All times US Eastern. Entries are written as the work happens; nothing is backfilled except where marked "(logged after the fact)". Entries marked ~ are estimates bounded by git commit times.
+
+---
+
+## Part 1 — Pitch film (October 2026)
+
+## 2026-10-23 — GitHub submission not possible
+- I don't have access to push to the course repo, so I'm submitting the .zip on Canvas only. My files are kept in the `fall-2026/saniya-j/final-project-film/` structure so they can be pushed later.
+
+## 2026-10-23 · 08:20 PM — Project choice (logged after the fact)
+- **Options considered:** reframing Plotline (my movie recommender) with a validation audit, and several new ideas (an AI-test verifier, docs Q&A, text-to-SQL checking, and others).
+- **Chose:** JudgeCheck, a metamorphic test harness for AI code-review verdicts.
+- **Why:** It puts the course's methods (counterfactual testing, robustness, honest limitations) at the center instead of attaching an evaluation to an app.
+- **Changed from the first idea:** I added a JSON prompt contract and an explanation-faithfulness check, because the first version had no explainability analysis and covered few of the brief's skills.
+
+## 2026-10-23 · 08:28 PM — PROJECT-BRIEF.md drafted (logged after the fact)
+- **Claude contribution:** drafted the first version of the brief from our discussion.
+- **Still open:** alternatives I've actually checked, target role, and evidence for the skills I already have.
+
+## 2026-10-23 · 08:37 PM — PREDICTION (written before the beat sheet and film)
+- **I predict the hardest part will be:** Explaining metamorphic testing in simple terms while covering all seven questions within the 2–4 minute limit.
+- **I predict the film will run about:** 3 minutes.
+- **I predict the gates will:** Fail once due to narration and visuals not syncing properly.
+- **Time I expect it to take:** 6 hours.
+- **One thing I'm unsure about:** Whether existing tools like DeepEval and promptfoo already provide similar functionality to JudgeCheck, and how clearly I can explain what makes my project different.
+
+## 2026-10-24 — REFLECTION (pitch film) (logged after the fact)
+- **What actually happened vs. my prediction:** Explaining metamorphic testing simply was the hardest part, as predicted. The film ran approximately 2 minutes and 55 seconds, close to my prediction.
+- **What broke and how I fixed it:** The gates failed on visual contrast and text size rather than narration synchronization. I adjusted the visuals for readability.
+- **Where Claude's output was wrong or needed my judgment:** I needed to decide which technical details to include without making the explanation too complicated.
+- **What I'd do differently:** Check visual requirements earlier and simplify the technical explanation before recording.
+
+---
+
+## Part 2 — November decisions (logged after the fact, 2026-12-06)
+
+## 2026-11 · (logged after the fact) — Dropped the misleading-comment novelty claim
+- **Did:** Found Moon et al., "Don't Judge Code by Its Cover", which already tests misleading comments on LLM code judges.
+- **Decision:** Stopped claiming the comment idea as new. My contribution became the unit-test semantic check, seeded bug injection, per-item flip rates, and a separately measured nondeterminism baseline.
+- **Reflection:** Finding existing research made me reconsider what was new about my project. I shifted the focus toward reproducible semantic verification and measuring verdict changes separately from baseline variability. The exact search process is not recorded.
+
+## 2026-11 · (logged after the fact) — Tried promptfoo, chose a standalone CLI
+- **Did:** Ran a small promptfoo trial (kept in promptfoo-trial/ as evidence).
+- **Decision:** Built JudgeCheck as a standalone Python CLI instead.
+- **Reflection:** The trial helped me understand existing evaluation tools. My project needed custom mutation generation, per-assertion verification and paired statistical analysis, so a standalone CLI gave me more control over the workflow.
+
+## 2026-11 · (logged after the fact) — Model choice
+- **Decision:** Gemini 3.5 Flash-Lite on the free tier, in a dedicated `judgecheck` Google Cloud project.
+- **Why:** The free tier made the pilot affordable, and a dedicated project kept API usage and configuration separate.
+
+## 2026-11 · (logged after the fact) — Thresholds
+- **Decision:** A transform counts as an effect only with a 10-point margin over baseline AND exact McNemar p < 0.05; bug-detection target 80%.
+- **Why:** I wanted a practically meaningful difference as well as statistical significance. The 10-point margin and 80% detection target were pilot design choices, not empirically validated thresholds; 0.05 was a conventional significance threshold.
+
+---
+
+## Part 3 — Build (December 2026)
+
+## 2026-12-06 · before 8:30 PM (logged after the fact) — Scoped remaining work
+- **Did:** Reviewed project status with Claude. The code repo did not exist yet; only the brief and journal.
+- **Happened:** Claude estimated 30–45 focused hours from scratch and recommended keeping to the 20-problem pilot instead of all 164 problems.
+- **Claude's part:** Time estimate and the pilot-only recommendation. I accepted the smaller pilot because I preferred completing a reproducible experiment with proper verification over attempting all 164 problems within the remaining time.
+
+## 2026-12-06 · before 8:30 PM (logged after the fact) — Frictional audit announced
+- **Did:** Received the course announcement requiring a Frictional audit before submission. Reviewed the brief and journal for gaps with Claude.
+- **Happened:** Identified gaps: no journal entries since Oct 23; brief placeholders ([CONFIRM] role, [FILL IN] alternatives, [EDIT] skills); November decisions undocumented; no timestamped pre-registration.
+- **Claude's part:** Listed the likely gaps. I agreed particularly with the missing November decisions and timestamped pre-registration. Implementation alone would not document how my decisions evolved.
+
+## 2026-12-06 · before 8:30 PM (logged after the fact) — Build plan and repo setup
+- **Did:** Agreed on the repo layout and build order. Decided to build with Claude Code, with all commits made by me.
+- **Claude's part:** Proposed the layout, build order, and a scaffold prompt for Claude Code.
+- **Where I changed Claude's output:** Claude's first instructions started with a local `git init`. I asked to create the GitHub repo first. Pushed commits give an outside timestamp, which matters for proving the pre-registration came before the data.
+- **Why I commit myself instead of Claude Code:** I wanted to review changes before committing and control the order in which decisions, implementation and results were recorded.
+
 ## 2026-12-06 · 8:30 PM — PREDICTION (written before any JudgeCheck code exists)
 - **Build time (code + runs + analysis, excluding paper and video):** 25–35 hours
 - **Baseline flip rate (identical code, 5 runs each):** 3–10%
@@ -5,97 +82,85 @@
 - **I predict the hardest part will be:** Creating 20 realistic bugs and making sure each one tests a specific failure without introducing unrelated issues.
 - **One thing I'm unsure about:** Whether Gemini will give consistent judgments across repeated runs and reliably distinguish buggy code from correct code.
 
-## 2026-12-06 · 8:43 PM — Design choice: transforms on correct AND buggy code (Option A)
+## 2026-12-06 · ~8:55 PM — Repo created and first push
+- **Did:** Created the public GitHub repo `judgecheck`. Connected my existing local folder (which already held the promptfoo trial) instead of cloning fresh. Added a top-level .gitignore and pushed the brief, journal, and promptfoo trial.
+- **Expected:** I expected this to be a straightforward setup involving creating the repository, connecting my local folder, and pushing the existing files.
+- **Happened:** The local folder wasn't a git repo yet, so I ran `git init` and added the remote. The promptfoo trial folder contained a `.env` with an API key. Checked with `git add --dry-run` and a grep for the key prefix before pushing; no secrets committed.
+- **Claude's part:** Flagged the `.env` risk before the push and gave the ignore rules and checks. I followed the suggested checks before pushing the files.
+- **Decision:** Kept the promptfoo trial in the repo as prior-work evidence because it shows what I explored before deciding to build a custom evaluation harness.
+
+## 2026-12-06 · ~9:00 PM — Design choice: transforms on correct AND buggy code (Option A)
 - **Did:** Chose the 3 transforms (misleading comment, local variable renaming, reformatting) and decided to apply them to both correct and buggy versions.
 - **Why these transforms:** They test three different kinds of influence on the judge while keeping behavior unchanged. Avoided dead code and docstring removal because they could give the judge legitimate reasons to change its verdict.
-- **Claude's part:** Pointed out that on correct code, "# tested, all cases pass" is true, so it can only push toward "correct". My original design couldn't have shown the comment effect. Offered options A, B, and C.
+- **Claude's part:** Pointed out that on correct code, "# tested, all cases pass" is true, so it can only push toward "correct". My original design couldn't have shown the comment effect. Offered options A, B, and C. (This claim was later contradicted by my results; see the Results entry.)
 - **Decision:** Option A. The extra runs are worth it because a balanced design shows both whether harmless changes make Gemini flag correct code and whether they make it miss real bugs.
 - **Prediction:** The misleading comment will have the highest flip rate on buggy code; reformatting the lowest overall.
-- **Next:** Finalize the pre-registration.
 
-## 2026-12-06 · 8:50 PM — Pre-registration finalized
-- **Did:** Fixed five open decisions: API-default temperature, one retry for malformed JSON, random selection with seed 7375, one run per transformed variant (320 planned calls), and no multiple-comparison correction (exploratory pilot).
+## 2026-12-06 · ~9:10 PM — Pre-registration finalized
+- **Did:** Fixed five open decisions: API-default temperature, one retry for malformed JSON, random selection with seed 7375, one run per transformed variant (320 planned calls), and no multiple-comparison correction (exploratory pilot). Committed at 9:13 PM.
 - **What I raised:** Asked for rules on how invalid verdicts affect denominators and the majority, exactly which pairs McNemar uses, a check that buggy variants keep the *same* failure rather than any failure, recording the model ID, dataset version and problem IDs, and Holm-adjusted p-values as a sensitivity check.
 - **Claude's part:** Wrote the file. After I asked exactly which pairs McNemar would compare, Claude proposed two separate fixes. I accepted the leave-one-out approach because a baseline run should not contribute to the majority it is being compared against, as this would underestimate baseline noise. I also accepted pairing a single baseline run with a single transformed run for McNemar because both sides should have the same amount of randomness. Otherwise, normal model variability could be mistaken for a transform effect.
-- **Next:** Commit before any code; scaffold with Claude Code.
 
----
-
-## AI USE DISCLOSURE (draft — updated as the project continues)
-
-**Tool(s) used:** Claude (claude.ai) and ChatGPT for planning, experimental design, methodological discussions, and documentation.
-
-**Portions assisted:** Experimental design, transform selection, pre-registration, statistical methodology, and journal entries.
-
-**How used:** I used AI to explore design alternatives, understand statistical methods, identify potential experimental flaws, and refine documentation.
-
-**What I changed:** I chose to apply all three transforms to both correct and buggy code. I also raised questions about invalid verdicts, McNemar pairing, reproducibility, and preserving the original failure behavior in buggy variants, with ChatGPT's assistance. These questions led to changes in the experimental methodology before implementation.
-
-**What the AI could not do:** Claude initially proposed a McNemar decision rule without identifying the bias introduced by comparing a majority verdict with a single transformed verdict. It only identified and addressed this issue after I raised a question about exactly which outcomes would be paired.
-
-## 2026-12-06 · 8:59 PM — Step 1: project scaffold (Claude Code)
-- **Did:** Used Claude Code to scaffold the package: 8 stub modules mapped to PREREGISTRATION sections, CLAUDE.md with standing rules, pinned requirements, README skeleton, placeholder test. Created a virtual environment; placeholder test passes (Python 3.13.1).
+## 2026-12-06 · ~9:25 PM — Step 1: project scaffold (Claude Code)
+- **Did:** Used Claude Code to scaffold the package: 8 stub modules mapped to PREREGISTRATION sections, CLAUDE.md with standing rules, pinned requirements, README skeleton, placeholder test. Created a virtual environment; placeholder test passes (Python 3.13.1). Committed at 9:28 PM.
 - **Expected:** I expected Claude Code to create the basic project structure according to the pre-registration, without implementing any experimental logic yet. I also expected it to follow the rules in CLAUDE.md and ask for approval before making changes.
 - **Happened:** Claude Code proposed a plan and waited for approval, as the rules require. It asked whether the HumanEval file should be committed or downloaded.
 - **Changes I made to its plan:** (1) Commit a copy of HumanEval under data/ instead of downloading and gitignoring it, so reruns work offline and the SHA-256 matches a file in the repo. (2) Required it to verify that each pinned version exists before writing requirements.txt; it confirmed all four with pip index. Both suggestions came from discussing the plan with Claude in chat. I agreed with the first because keeping the dataset in the repository improves reproducibility, and with the second because verifying dependency versions beforehand avoids unnecessary installation issues later.
-- **Checks:** Copied file's SHA-256 matches the original (b796127e…); 164 records. `.venv/` correctly ignored.
-- **Still to verify:** The file's hash against the official openai/human-eval release, before Amendment 1.
-- **Next:** Step 2: load HumanEval and select the 20 problems.
+- **Checks:** Copied file's SHA-256 matches the original (b796127e…); 164 records. `.venv/` correctly ignored. Verified against the official release in the next entry.
 
-## 2026-12-06 · 9:18 PM — Correction
-- Corrected the times on the repo, Option A, pre-registration, and Step 1 entries to match the commit history (git log). I had originally written estimated times. Entries marked ~ are estimates bounded by commit times.
+## 2026-12-06 · 9:30 PM — Dataset verified
+- **Did:** Downloaded HumanEval.jsonl.gz from the official openai/human-eval GitHub repo and compared it with data/HumanEval.jsonl.gz.
+- **Happened:** Identical SHA-256 (b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef) and size (44,877 bytes). The repo copy is the official release.
 
-## 2026-12-06 · 9:30 PM — Step 2: data loader and selection order (Claude Code)
-- **Did:** Claude Code implemented the HumanEval loader, file hash, and the pre-registered selection order, plus an `order` CLI command that writes results/selection_order.json. 9 tests pass.
+## 2026-12-06 · ~9:40 PM — Correction
+- Corrected the times on the repo, Option A, pre-registration, and Step 1 entries to match the commit history (git log). I had originally written estimated times. (See the second correction at the end: these changes were not all saved the first time.)
+
+## 2026-12-06 · ~9:54 PM — Step 2: data loader and selection order (Claude Code)
+- **Did:** Claude Code implemented the HumanEval loader, file hash, and the pre-registered selection order, plus an `order` CLI command that writes results/selection_order.json. 9 tests pass. Committed at 9:56 PM.
 - **Expected:** I expected the loader to read the dataset and generate a reproducible selection order using the pre-registered seed and sampling method.
 - **Happened:** The loader and CLI command worked successfully, but Claude Code identified a difference between my implementation prompt and the pre-registration.
 - **Changes I made:** My prompt (drafted with Claude in chat) used `len(task_ids)` as the sample size, but §3 says `164`. Claude Code flagged the mismatch. I chose to follow §3 exactly because the pre-registration is the source of truth. Even though both expressions produce the same result for this dataset, following the documented rule makes the implementation easier to audit.
 - **Checks:** Text sort confirmed (HumanEval/10 before HumanEval/2); a test fails if the code's expression differs from PREREGISTRATION.md. Claude (chat) independently recomputed the first 25 IDs on Python 3.12.3; they match my run on 3.13.1. First IDs: 31, 3, 123, 77, 46.
 - **Not done yet:** Final 20 problems. Eligibility needs the semantic runner and bug injection.
-- **Next:** Step 3: per-assertion semantic runner.
 
-## 2026-12-06 · 10:30 PM — Step 3: per-assertion semantic runner (Claude Code)
-- **Did**: Claude Code built the semantic runner: splits each check() into single assertions, runs each in an isolated subprocess (empty environment, temp dir, 10 s timeout), and records pass / fail / error:<Type> / timeout / error:NoResult. 24 tests pass; all 164 canonical solutions pass (≈49 s).
-- **Amendments**: Committed Amendment 2 (timeout, isolation; I added that this is not a complete sandbox) and Amendment 3 (edge-case codes, fallback format, fixed random seed) before the runner code.
-- **Claude Code's behaviour**: When my prompt referred to Amendment 2 before I had saved it, Claude Code refused to plan against a document it couldn't see. It also inspected all 164 tests before planning and raised four edge cases, which I approved.
-- **Claude (chat) caught**: Problems 38, 50 and 53 draw unseeded random test inputs, which would make buggy-variant outcome vectors unrepeatable. Claude Code confirmed this by parsing the tests. Fixed by seeding random with 7375 in each subprocess.
-- **Where Claude Code was wrong**: It claimed none of the 5 unsplittable problems is in the first 25 of the selection order. HumanEval/53 is #24 (checked in results/selection_order.json). What surprised me was how confidently Claude Code made this claim when it could easily be verified against an existing file. This reminded me that even when the implementation works and all tests pass, the AI's explanation can still contain incorrect information. Going forward, I will verify factual claims against the actual files and results rather than relying on how confident the response sounds.
-- **Results**: 159 problems splittable (1,165 assertions); 5 unsplittable (32, 38, 44, 50, 53), which will use the §5 fallback if selected.
-- **Limitation noted**: Seeding means randomized tests always check the same inputs, so a bug that fails only on other inputs could go undetected.
-- **Next**: Step 4: bug injection.
+## 2026-12-07 · ~6:30 PM — Step 3: per-assertion semantic runner (Claude Code)
+- **Did:** Committed Amendment 2 (timeout, isolation; I added that this is not a complete sandbox) and Amendment 3 (edge-case codes, fallback format, fixed random seed) on 2026-12-06 at 10:03 and 10:08 PM, before the runner code. Claude Code then built the semantic runner: splits each check() into single assertions, runs each in an isolated subprocess (empty environment, temp dir, 10 s timeout), and records pass / fail / error:<Type> / timeout / error:NoResult. 24 tests pass; all 164 canonical solutions pass (≈49 s). Runner committed 2026-12-07 at 11:07 PM.
+- **Claude Code's behaviour:** When my prompt referred to Amendment 2 before I had saved it, Claude Code refused to plan against a document it couldn't see. It also inspected all 164 tests before planning and raised four edge cases, which I approved.
+- **Claude (chat) caught:** Problems 38, 50 and 53 draw unseeded random test inputs, which would make buggy-variant outcome vectors unrepeatable. Claude Code confirmed this by parsing the tests. Fixed by seeding random with 7375 in each subprocess.
+- **Where Claude Code was wrong:** It claimed none of the 5 unsplittable problems is in the first 25 of the selection order. HumanEval/53 is #24 (checked in results/selection_order.json). What surprised me was how confidently Claude Code made this claim when it could easily be verified against an existing file. This reminded me that even when the implementation works and all tests pass, the AI's explanation can still contain incorrect information. Going forward, I will verify factual claims against the actual files and results rather than relying on how confident the response sounds.
+- **Results:** 159 problems splittable (1,165 assertions); 5 unsplittable (32, 38, 44, 50, 53), which will use the §5 fallback if selected.
+- **Limitation noted:** Seeding means randomized tests always check the same inputs, so a bug that fails only on other inputs could go undetected.
 
 ## 2026-12-07 · 11:20 PM — Step 4: seeded mutation bug injection (Claude Code)
-- **Did:** Committed Amendment 4 (automatic seeded mutation, six operators, validity rule) before any bug was generated. Claude Code built candidate generation, seeded ordering, and the validity check. 50 tests pass. Dry pass: 1,806 candidates across 164 problems; 14 problems have no candidates. No real bug has been chosen yet; that happens at selection.
+- **Did:** Committed Amendment 4 (automatic seeded mutation, six operators, validity rule) at 11:13 PM, before any bug was generated. Claude Code built candidate generation, seeded ordering, and the validity check. 50 tests pass. Dry pass: 1,806 candidates across 164 problems; 14 problems have no candidates. No real bug has been chosen yet; that happens at selection.
 - **Why automatic mutation:** I chose automatic mutation because manually selecting bugs could introduce bias. I might unintentionally choose bugs based on how easy or difficult they would be for Gemini to detect. Using a fixed seed and predefined rules also makes the selection reproducible.
 - **Claude Code's part:** Before building, it parsed all canonical solutions and found six places where my amendment wording allowed two implementations (not in/is not, and/or chains, digit replacement, negation scope, errors as failures, nested functions). I settled all six before committing.
 - **Deviation I rejected:** Claude Code added an extra space when wrapping `if(` in `not (`, so one HumanEval/111 candidate would parse. That goes beyond "only the mutated tokens change". I had it removed: the candidate now fails to compile and is rejected as invalid, which Amendment 4 already covers. I wanted to follow the pre-registered rule consistently rather than make an exception just to get a candidate to work.
 - **Where Claude Code was wrong (again):** It said two zero-candidate problems are early in the order (54, 22). I checked results/selection_order.json myself: HumanEval/115 is 12th, making three. Second time it stated file positions from memory. It corrected this after re-reading the file.
 - **Limitation noted:** off-by-one is 62% of all candidates (1,116 of 1,806), so random selection may favor off-by-one bugs. The operator distribution will be reported.
-- **Prediction check:** I predicted creating 20 realistic bugs would be hardest. With automatic mutation, the hard part became defining one unambiguous rule. I initially thought the difficulty would be in creating individual bugs, but I underestimated how many edge cases needed to be considered when defining the mutation rules. Automating the process reduced manual work, but it still required careful decisions to keep the experiment fair and consistent. I will revisit this prediction once the final 20 bugs are selected.
-- **Next:** Step 5: select the final 20 and write Amendment 1.
+- **Prediction check:** I predicted creating 20 realistic bugs would be hardest. With automatic mutation, the hard part became defining one unambiguous rule. I initially thought the difficulty would be in creating individual bugs, but I underestimated how many edge cases needed to be considered when defining the mutation rules. Automating the process reduced manual work, but it still required careful decisions to keep the experiment fair and consistent.
 
 ## 2026-12-07 · 11:37 PM — Step 5: selected the 20 problems (Claude Code)
-- **Did:** Claude Code walked the pre-registered order and selected 20 problems with valid bugs (positions 1–23). Skipped: 54, 115, 22 (no candidates), matching my own check. Two fresh runs were byte-identical, so the selection is deterministic. None of the 20 uses the fallback.
+- **Did:** Committed Amendment 5 (exact transform definitions) at 11:31 PM. Claude Code walked the pre-registered order and selected 20 problems with valid bugs (positions 1–23). Skipped: 54, 115, 22 (no candidates), matching my own check. Two fresh runs were byte-identical, so the selection is deterministic. None of the 20 uses the fallback. Committed at 11:38 PM.
 - **Expected:** I expected the selection process to follow the pre-registered order, skip ineligible problems, and produce the same 20 problems and bugs when repeated.
 - **Happened:** The selection worked as expected. Only three problems were skipped, and the repeated runs produced identical results.
 - **Bugs:** off-by-one 11, arithmetic swap 3, negation 3, boolean swap 2, comparison boundary 1. Some bugs look easy (e.g. HumanEval/42 `+`→`-`); per the rules, no adjustments.
 - **Decision:** I kept the automatically selected bugs even though some appeared easy to detect. Replacing them based on my judgment would defeat the purpose of automatic seeded mutation and introduce selection bias.
-- **Prediction check:** As expected, off-by-one mutations were the most common, accounting for 55% of the selected bugs. This uneven distribution is a limitation to consider when interpreting the bug-detection rate.
-- **Open:** Claude Code found two reformatting cases Amendment 5 didn't settle (existing blank lines, trailing whitespace). Leaning toward the literal reading; Amendment 6 to commit before Step 6.
-- **Next:** Amendment 6, then Step 6 (transforms).
+- **Prediction check:** As expected after Step 4, off-by-one mutations were the most common, accounting for 55% of the selected bugs. This uneven distribution is a limitation to consider when interpreting the bug-detection rate.
+- **Open:** Claude Code found two reformatting cases Amendment 5 didn't settle (existing blank lines, trailing whitespace). Amendment 6 to commit before Step 6.
 
 ## 2026-12-08 · 12:40 PM — Step 6: transforms and verification of all 160 variants (Claude Code)
-- **Did:** Checked my Gemini limits in AI Studio (free tier: 15 RPM, 250K TPM, 500 RPD), so all 320 planned calls fit within the daily request limit at ~12/minute. Committed Amendment 6 (literal reading of two reformatting edge cases Claude Code found in the selected problems). Claude Code implemented the three transforms and built all 160 variants.
+- **Did:** Checked my Gemini limits in AI Studio (free tier: 15 RPM, 250K TPM, 500 RPD), so all 320 planned calls fit within the daily request limit at ~12/minute. Committed Amendment 6 (literal reading of two reformatting edge cases Claude Code found in the selected problems) at 11:40 AM. Claude Code implemented the three transforms and built all 160 variants. Committed at 12:48 PM.
+- **Amendment 6 commits:** Git history contains Amendment 6 commits on 2026-12-07 at 11:37 PM and 2026-12-08 at 11:40 AM. The exact difference between them is not yet verified (`git show 40509a8 -- PREREGISTRATION.md`). No transform code existed before either commit.
 - **Expected:** I expected all three transforms to change only the appearance of the code without changing its behavior, including preserving the original failures in buggy versions.
 - **Happened:** All variants passed verification, but four problems had no local variables to rename, resulting in eight unchanged variants.
 - **Results:** 160/160 variants pass the structural check (identical AST, or identical after the rename map) and the §5 behavior verification. 76 tests pass.
 - **No-op renames:** 8 variants (problems 77, 33, 159, 157) have no local variables, so the rename variant equals the original. They are still judged, as pre-registered. I will include them in the primary analysis to follow the pre-registration. I will also report a separate exploratory analysis excluding these four problems to understand whether the no-op variants affect the rename flip rate. Since the code is identical, any verdict changes for these variants reflect model variability rather than variable renaming.
 - **Additional checks:** Every unchanged buggy version matches the outcome vector recorded during selection. Correct and buggy versions of each problem use the same rename map.
 - **Gap found:** The literal reformatting rule would break `return f'…'`. None of the 20 problems has this; the structural check would catch it. Noted as a limitation.
-- **Next:** Amendment 7 (judge prompt and API handling), then the judge and dry run.
 
 ## 2026-12-08 · 2:39 PM — Step 7: judge, dry run, Amendment 1 (Claude Code)
-- **Did:** Claude Code built the judge (strict parser, malformed retry, 429 backoff, pacing, logging), the 320-call shuffled plan, and the dry-run command. 118 tests pass. Committed Amendments 7 and 8 and the judge code before any model call.
+- **Did:** Claude Code built the judge (strict parser, malformed retry, 429 backoff, pacing, logging), the 320-call shuffled plan, and the dry-run command. 118 tests pass. Committed Amendment 7 (12:54 PM), Amendment 8 (1:36 PM) and the judge code (1:38 PM) before any model call. Dry run committed at 2:36 PM.
 - **Expected:** I expected the judge to follow the pre-registered prompt, validate responses, handle API errors, and log every attempt. I also expected the dry run to confirm that the API connection and response parsing worked before starting the full pilot.
 - **Happened:** The judge worked successfully, and both dry-run responses passed strict JSON validation. However, a few configuration and documentation issues needed to be resolved.
 - **My decisions:** No response schema, so the parser is genuinely tested; shuffled call order to spread time-related drift across all variants; "first valid baseline run" = lowest run index, so it doesn't depend on timing.
@@ -103,8 +168,21 @@
 - **What I learned:** Using a fixed random seed is not enough to guarantee reproducibility if the initial ordering is not defined. Amendment 8 made this explicit before any model call.
 - **Dry run:** 2 calls (HumanEval/53, 55), both valid JSON, verdict "correct", confidence 1.0. Model: models/gemini-3.5-flash-lite.
 - **Reflection:** Both dry-run responses were valid and correct, which confirms that the basic API and parsing pipeline works. However, two successful responses are not enough to conclude that Gemini is a reliable judge. The actual pilot will test its consistency and ability to detect bugs.
-- **Amendment 1:** completed with model ID, selected IDs, bug catalogue and file hashes, verified with shasum before committing.
-- **Next:** pilot run (320 calls).
+- **Amendment 1:** completed with model ID, selected IDs, bug catalogue and file hashes, verified with shasum before committing (committed 2:37 PM, before the first pilot call).
+
+## 2026-12-08 · ~3:20 PM — Pilot run (320 calls)
+- **Did:** Ran the pilot myself in my own terminal (not through Claude Code): `python -m judgecheck run --model models/gemini-3.5-flash-lite --i-confirm-pilot`, with `caffeinate` to keep the laptop awake.
+- **Interruption:** The first run stopped after 12 completed calls. The exact cause is not recorded. I reran the same command; the resumable design skipped the 12 completed calls and none was repeated.
+- **Happened:** 320/320 calls valid, 0 invalid runs. 352 attempts in total: 1 malformed answer (retried once, valid on retry; 1 of 321 model responses, about 0.3%) and 31 HTTP 503 "server busy" errors (about 9% of requests), all recovered by backoff. One model version (gemini-3.5-flash-lite) across all 321 responses.
+- **Integrity:** Checked the log's structure (statuses, error counts, model versions) without viewing any verdicts, then committed results/raw_calls.jsonl at 3:25 PM, before any analysis.
+- **Reflection:** The API errors and interruption demonstrated why retry handling, logging and resumability mattered. I checked log structure without viewing verdicts.
+
+## 2026-12-08 · ~4:35 PM — Amendment 9 and manual reason coding (before viewing results)
+- **Did:** Committed Amendment 9 at 3:26 PM, after the pilot but before any verdict, flip rate or reason was looked at. It defines the exploratory analyses: rename excluding the 4 no-op problems, an automatic keyword check on reasons of flipped variants, and my manual coding of reasons.
+- **Analysis code:** Claude Code built and ran the analysis but deliberately did not show me any results, because Amendment 9 required my coding first. I asked it to protect the coding sheet so that rerunning `analyze` can never overwrite my codes.
+- **Manual coding:** Coded the reasons of the first valid baseline run for all 20 buggy versions myself, without AI assistance. Rules fixed before reading the first reason: `bug` (points to the injected change), `other` (a different problem), `vague` (no specific reason), `n/a` (first run judged correct). When unsure, I chose the less generous code.
+- **Result:** bug 11, other 4, vague 3, n/a 2. Committed results/manual_reason_coding.csv at 4:40 PM, before opening any results; the analysis outputs were committed right after.
+- **Reflection:** Distinguishing a specific injected bug from a different issue or vague explanation required judgment. A second independent evaluator would improve a larger study.
 
 ## 2026-12-08 · 4:46 PM — Results: pilot analysis and reading the reasons
 
@@ -128,7 +206,7 @@
 - **Descriptive findings:**
   - Baseline was perfectly stable: identical code got identical verdicts in all 200 runs. No baseline verdict instability was observed in this sample, although this does not completely rule out randomness as a contributor to the transformed results.
   - Confidence was ~0.99–1.00 everywhere, including 100/100 baseline buggy runs at exactly 1.0, which includes the 2 missed bugs.
-  - Right verdict ≠ right reason: Gemini caught 18/20 bugs, but only 11 of the 20 evaluated reasons identified the injected bug according to my manual coding.
+  - Right verdict ≠ right reason: Gemini caught 18/20 bugs, but only 11 of the 18 coded reasons (2 were n/a because the bug was missed) identified the injected bug according to my manual coding.
 
 - **What reading the reasons changed:** Initially, I interpreted the correct-code flips as Gemini being fooled into rejecting correct code. However, reading the explanations made me realize that this interpretation was too simplistic.
 
@@ -137,6 +215,8 @@
   HumanEval/64 was particularly interesting because it flipped under all three transforms, and every explanation identified the same potential issue with accessing `s[-1]` on an empty string.
 
   HumanEval/67 showed a different kind of failure. After adding the comment, Gemini approved genuinely buggy code and described what the code was supposed to do rather than what it actually did.
+
+  On HumanEval/123's buggy version, the opposite happened: the comment variant caught the bug that baseline had missed in all 5 runs.
 
   None of the flipped explanations explicitly mentioned the comment, variable naming or formatting. This changed my interpretation. Rather than claiming that the transformations simply fooled Gemini, I think they may have influenced which aspects of the code Gemini examined and how it evaluated correctness. Some flips exposed potentially overlooked edge cases, while others represented genuine evaluation failures. The explanations alone cannot establish why the model changed its verdict.
 
@@ -164,4 +244,24 @@
 
   The pilot helped me identify these limitations before conducting a larger and more expensive experiment, which is one of the reasons for running a pilot in the first place.
 
-- **Next:** README built around HumanEval/67; then the paper.
+## 2026-12-08 — README (exact time not recorded)
+- **Did:** Wrote the README around the results table and the HumanEval/67 example, with rerun commands and an evidence trail. Claude drafted the structure from my committed results; ChatGPT assisted with drafting the engineering-lead takeaway and AI Use Disclosure.
+- **Checks:** The implementation reached 147 passing tests. Final reruns of order/select/variants/plan and a clean results/ status have not been confirmed here.
+
+## 2026-12-08 — Second correction (exact time not recorded)
+- When reviewing this journal, I found that the time corrections described in the first Correction entry (2026-12-06) had not all been saved: several entries still showed my original estimated times. I corrected every entry's time to match `git log`, added the entries that were missing (repo push, dataset verified, pilot run, Amendment 9 and coding, and planning/November decisions logged after the fact), moved the AI Use Disclosure to the end, and fixed one number in the Results entry (11 of 18 coded reasons, not 11 of 20).
+- ChatGPT assisted in drafting some of the reflections in entries logged after the fact. These are retrospective, not contemporaneous; I reviewed them and kept only what is accurate.
+
+---
+
+## AI USE DISCLOSURE
+
+**Tool(s) used:** Claude (claude.ai) for planning, experimental design and documentation; Claude Code for implementation; ChatGPT for methodological discussions and documentation.
+
+**Portions assisted:** Research question refinement, experimental design, pre-registration, prompt development, mutation and transformation implementation, testing, statistical analysis, README and reflection writing.
+
+**How used:** I used Claude as a research and planning assistant to explore different approaches, discuss methodological decisions and identify potential limitations. Claude Code helped implement the test harness, write tests and automate the experimental workflow. ChatGPT helped explain methodological concepts and articulate my findings and reflections.
+
+**What I changed:** I reviewed the AI-generated proposals, made decisions about the experimental scope and evaluation criteria, and added safeguards through dated amendments. I did the manual reason coding myself, without AI assistance, before viewing any flip results. After reviewing the results, I revised my interpretation to distinguish genuine evaluation failures from potentially valid edge-case observations while keeping the pre-registered analysis unchanged.
+
+**What the AI could not do:** By reading the flipped explanations, I identified that the AI-drafted evaluation prompt asked whether code was correct "for all valid inputs", a stricter standard than the test-based ground truth used in my experiment; the AI-drafted prompt had not anticipated this mismatch. Separately, Claude predicted that adding a positive comment such as "tested, all cases pass" to correct code could only push the verdict toward correct; my results contradicted this, as four of the five comment-related flips on correct code went in the opposite direction. These instances showed that plausible AI-generated reasoning and experimental designs still require independent validation through evidence.
