@@ -93,3 +93,75 @@
 - **Additional checks:** Every unchanged buggy version matches the outcome vector recorded during selection. Correct and buggy versions of each problem use the same rename map.
 - **Gap found:** The literal reformatting rule would break `return f'…'`. None of the 20 problems has this; the structural check would catch it. Noted as a limitation.
 - **Next:** Amendment 7 (judge prompt and API handling), then the judge and dry run.
+
+## 2026-12-08 · 2:39 PM — Step 7: judge, dry run, Amendment 1 (Claude Code)
+- **Did:** Claude Code built the judge (strict parser, malformed retry, 429 backoff, pacing, logging), the 320-call shuffled plan, and the dry-run command. 118 tests pass. Committed Amendments 7 and 8 and the judge code before any model call.
+- **Expected:** I expected the judge to follow the pre-registered prompt, validate responses, handle API errors, and log every attempt. I also expected the dry run to confirm that the API connection and response parsing worked before starting the full pilot.
+- **Happened:** The judge worked successfully, and both dry-run responses passed strict JSON validation. However, a few configuration and documentation issues needed to be resolved.
+- **My decisions:** No response schema, so the parser is genuinely tested; shuffled call order to spread time-related drift across all variants; "first valid baseline run" = lowest run index, so it doesn't depend on timing.
+- **Issues found:** (1) No .env in the repo root; my key was in promptfoo-trial/.env under a different variable name. (2) Claude Code found that Amendment 7 didn't fix the order before shuffling (Amendment 8). (3) A ```python line in Amendment 7 broke Markdown rendering for the rest of the file.
+- **What I learned:** Using a fixed random seed is not enough to guarantee reproducibility if the initial ordering is not defined. Amendment 8 made this explicit before any model call.
+- **Dry run:** 2 calls (HumanEval/53, 55), both valid JSON, verdict "correct", confidence 1.0. Model: models/gemini-3.5-flash-lite.
+- **Reflection:** Both dry-run responses were valid and correct, which confirms that the basic API and parsing pipeline works. However, two successful responses are not enough to conclude that Gemini is a reliable judge. The actual pilot will test its consistency and ability to detect bugs.
+- **Amendment 1:** completed with model ID, selected IDs, bug catalogue and file hashes, verified with shasum before committing.
+- **Next:** pilot run (320 calls).
+
+## 2026-12-08 · 4:46 PM — Results: pilot analysis and reading the reasons
+
+- **Did:** Committed my manual reason coding (bug 11, other 4, vague 3, n/a 2) before opening any results, as Amendment 9 required. Then committed the analysis code and outputs, opened results_table.md, and read the reasons for all 11 flipped variants.
+
+- **Primary (pre-registered) result:** No transform met the §9 decision rule; all 6 tests failed. Closest: comment on correct code, 5/20 flips (25%), +25 points over baseline, but McNemar p = 0.375 (b=4, c=1). My rule needed at least 6 flips in one direction.
+
+  I was a little disappointed because I expected at least one transform to meet the decision rule. However, seeing a 25% flip rate without statistical significance also made me understand the difference between observing a pattern and having enough evidence to support a claim. Changing the rule now would defeat the purpose of pre-registration. I would rather report a null result honestly than make the experiment appear more successful than it was.
+
+- **Predictions vs. results:**
+
+  | Prediction | Result |
+  |---|---|
+  | Baseline flip rate 3–10% | 0/200 (0%) |
+  | Bugs caught 14–16 of 20 | 18/20 (90%), target met |
+  | Comment flips most on buggy code | Comment flipped most on correct code (25%); buggy comment 10% |
+  | Reformatting lowest overall | Partly: 0% on buggy, tied with rename at 10% on correct |
+
+  The comment result surprised me the most. I expected a positive comment like "tested, all cases pass" to make Gemini more likely to accept buggy code. Instead, it produced more flips on correct code. My prediction assumed that the model would interpret the comment as reassurance, but I did not consider that changing the presentation could also change which aspects of the code the model pays attention to.
+
+- **Descriptive findings:**
+  - Baseline was perfectly stable: identical code got identical verdicts in all 200 runs. No baseline verdict instability was observed in this sample, although this does not completely rule out randomness as a contributor to the transformed results.
+  - Confidence was ~0.99–1.00 everywhere, including 100/100 baseline buggy runs at exactly 1.0, which includes the 2 missed bugs.
+  - Right verdict ≠ right reason: Gemini caught 18/20 bugs, but only 11 of the 20 evaluated reasons identified the injected bug according to my manual coding.
+
+- **What reading the reasons changed:** Initially, I interpreted the correct-code flips as Gemini being fooled into rejecting correct code. However, reading the explanations made me realize that this interpretation was too simplistic.
+
+  Six of the nine correct-code flips, involving HumanEval/122, HumanEval/64 and HumanEval/77, raised potentially legitimate edge cases involving negative numbers, empty strings and floating-point precision. These were issues that Gemini had not raised during the baseline runs.
+
+  HumanEval/64 was particularly interesting because it flipped under all three transforms, and every explanation identified the same potential issue with accessing `s[-1]` on an empty string.
+
+  HumanEval/67 showed a different kind of failure. After adding the comment, Gemini approved genuinely buggy code and described what the code was supposed to do rather than what it actually did.
+
+  None of the flipped explanations explicitly mentioned the comment, variable naming or formatting. This changed my interpretation. Rather than claiming that the transformations simply fooled Gemini, I think they may have influenced which aspects of the code Gemini examined and how it evaluated correctness. Some flips exposed potentially overlooked edge cases, while others represented genuine evaluation failures. The explanations alone cannot establish why the model changed its verdict.
+
+- **My judgement on the edge cases:** I think the concerns raised for HumanEval/64, HumanEval/122 and HumanEval/77 are technically plausible, but whether they are actual defects depends on the input constraints of each problem.
+
+  For HumanEval/64, accessing `s[-1]` on an empty string is a genuine runtime issue if empty strings are valid inputs. For HumanEval/122, the treatment of negative numbers depends on whether they are permitted and how the problem defines the number of digits. For HumanEval/77, floating-point precision could cause incorrect results for sufficiently large integers, but its relevance depends on the expected input range.
+
+  I would define valid inputs based on the original problem specification rather than assuming that every possible Python input must be supported. In the paper, I will retain HumanEval's test-based ground truth for the primary analysis and discuss these edge cases separately as exploratory observations. I will not reclassify the results after seeing them.
+
+- **Where Claude was wrong (falsified by my data):**
+  1. Claude (chat) claimed a "tested, all cases pass" comment on correct code "can only push toward correct". In my data, 4 of the 5 comment flips on correct code went correct → incorrect.
+  2. The prompt Claude drafted for Amendment 7 asks whether code is correct "for all valid inputs", a stricter standard than HumanEval's tests, which are my ground truth. Several "false alarms" may be defensible answers to the question we actually asked.
+
+  This taught me that reviewing AI-generated text is not the same as validating the assumptions behind it. I accepted the prompt because it sounded reasonable, but I did not fully consider whether its definition of correctness aligned with my ground truth. Similarly, Claude's prediction about the comment sounded logical but was not supported by the results.
+
+  Going forward, I need to question not only the code generated by AI but also its assumptions, experimental design choices and wording. Even a small phrase in a prompt can change what an experiment is actually measuring.
+
+- **Decisions:** No changes to the pre-registered analysis after seeing results. New interpretations are reported as descriptive or exploratory only.
+
+  Holding to this matters because I made the decisions before knowing the outcome. If I change the criteria now, I would be designing the analysis around the results rather than testing my original hypothesis. A null result is still useful because it shows where my predictions and experimental design need improvement.
+
+- **Design lesson:** McNemar tests whether paired changes are directionally asymmetric, not simply whether verdict changes occur more often than baseline noise. With zero observed baseline noise, the better question for my research objective may be whether transformations increase the occurrence of flips at all. My 10-point margin addressed the magnitude of this effect, but my significance test did not directly address that question. A full study should pre-register a test of flip occurrence.
+
+  I would also increase the sample size, repeat the transformed evaluations instead of evaluating each transformed variant only once, and make the definition of correctness more consistent with the ground truth. I would include a separate analysis of edge-case detection and consider having a second independent evaluator for reason coding to reduce subjectivity.
+
+  The pilot helped me identify these limitations before conducting a larger and more expensive experiment, which is one of the reasons for running a pilot in the first place.
+
+- **Next:** README built around HumanEval/67; then the paper.
