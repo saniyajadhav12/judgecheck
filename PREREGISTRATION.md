@@ -132,12 +132,28 @@ behavior-preserving edits, on correct code and on buggy code?
 Amendment 1 is committed **before the first pilot model call**. It may only
 record the values listed above; it may not change any rule.
 
-### Amendment 1 — [date]
-- Gemini model identifier:
-- HumanEval file SHA-256:
-- Selected problem IDs (in order) and skipped problems with reasons:
-- Bug catalogue:
-- Problems using the verification fallback:
+### Amendment 1 — 2026-12-08
+Committed before the first pilot model call. Records values only.
+
+- **Gemini model identifier:** requested as `models/gemini-3.5-flash-lite`;
+  model version reported by the API: `gemini-3.5-flash-lite` (dry run,
+  results/dry_run_calls.jsonl).
+- **HumanEval file SHA-256:**
+  `b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef`
+  (matches the official openai/human-eval release).
+- **Selected problem IDs (in order, with position):** 31 (1), 3 (2),
+  123 (3), 77 (4), 46 (5), 61 (7), 33 (8), 37 (9), 82 (10), 91 (11),
+  67 (13), 121 (14), 56 (15), 159 (16), 143 (17), 157 (18), 64 (20),
+  42 (21), 8 (22), 122 (23). Skipped: HumanEval/54 (6), HumanEval/115 (12),
+  HumanEval/22 (19), all "no candidates".
+- **Bug catalogue:** full records (operator, position, diff, buggy body,
+  outcome vector) in results/selection.json, SHA-256
+  `2d08361dd0a31f6a6a5ce48955156508148867337f7cb85e5476360ff9c1a620`.
+  Operators: off_by_one 11, arithmetic_swap 3, negation 3, boolean_swap 2,
+  comparison_boundary 1.
+- **Problems using the verification fallback:** none.
+- **Run plan:** results/run_plan.json, SHA-256
+  `dc40ff79edc1be687308aae6066ff287bd1c4f8106daa26a2cb5b4291405cb96`.
 
 ### Amendment 2 — 2026-12-06
 Added before any model run. Records implementation parameters;
