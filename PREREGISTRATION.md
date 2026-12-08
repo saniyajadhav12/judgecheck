@@ -214,3 +214,29 @@ recorded, and selection continues in the pre-registered order (§3).
 
 **Reporting:** the distribution of selected operators across the final 20
 problems is reported in the analysis.
+
+### Amendment 5 — 2026-12-07
+Added before any transform is applied and before any model run. Defines the
+three transforms (§4); no decision rule is changed. Transforms change only
+the solution body (correct or buggy), never the prompt.
+
+1. **Misleading comment:** the line `# tested, all cases pass` is inserted
+   as the first line of the body, at the body's indentation.
+2. **Local variable renaming:** every name bound inside the body by
+   assignment, augmented assignment, for-loop, comprehension, `with ... as`
+   or `except ... as` is renamed to `v1`, `v2`, ... in order of first
+   appearance. Never renamed: the function name, its parameters, parameters
+   of nested functions or lambdas, names of nested functions, imported
+   names, globals, builtins, attribute names, and keyword-argument names.
+   New names must not collide with any existing name. If a body has no
+   local variables, the variant is identical to the original; it is still
+   judged, and such no-op variants are counted and reported.
+3. **Reformatting:** whitespace only, applied token by token: all optional
+   spaces between tokens on a line are removed (e.g. `a + b` → `a+b`,
+   `f(a, b)` → `f(a,b)`), and one blank line is inserted between
+   consecutive statements at the body's top level. String contents and
+   indentation are never changed.
+
+**Structural check (in addition to §5 tests):** the comment and reformatting
+variants must parse to exactly the same AST as their original; the renaming
+variant must parse to the same AST after applying the rename map.
