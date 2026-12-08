@@ -73,3 +73,13 @@
 - **Limitation noted:** off-by-one is 62% of all candidates (1,116 of 1,806), so random selection may favor off-by-one bugs. The operator distribution will be reported.
 - **Prediction check:** I predicted creating 20 realistic bugs would be hardest. With automatic mutation, the hard part became defining one unambiguous rule. I initially thought the difficulty would be in creating individual bugs, but I underestimated how many edge cases needed to be considered when defining the mutation rules. Automating the process reduced manual work, but it still required careful decisions to keep the experiment fair and consistent. I will revisit this prediction once the final 20 bugs are selected.
 - **Next:** Step 5: select the final 20 and write Amendment 1.
+
+## 2026-12-07 · 11:37 PM — Step 5: selected the 20 problems (Claude Code)
+- **Did:** Claude Code walked the pre-registered order and selected 20 problems with valid bugs (positions 1–23). Skipped: 54, 115, 22 (no candidates), matching my own check. Two fresh runs were byte-identical, so the selection is deterministic. None of the 20 uses the fallback.
+- **Expected:** I expected the selection process to follow the pre-registered order, skip ineligible problems, and produce the same 20 problems and bugs when repeated.
+- **Happened:** The selection worked as expected. Only three problems were skipped, and the repeated runs produced identical results.
+- **Bugs:** off-by-one 11, arithmetic swap 3, negation 3, boolean swap 2, comparison boundary 1. Some bugs look easy (e.g. HumanEval/42 `+`→`-`); per the rules, no adjustments.
+- **Decision:** I kept the automatically selected bugs even though some appeared easy to detect. Replacing them based on my judgment would defeat the purpose of automatic seeded mutation and introduce selection bias.
+- **Prediction check:** As expected, off-by-one mutations were the most common, accounting for 55% of the selected bugs. This uneven distribution is a limitation to consider when interpreting the bug-detection rate.
+- **Open:** Claude Code found two reformatting cases Amendment 5 didn't settle (existing blank lines, trailing whitespace). Leaning toward the literal reading; Amendment 6 to commit before Step 6.
+- **Next:** Amendment 6, then Step 6 (transforms).
