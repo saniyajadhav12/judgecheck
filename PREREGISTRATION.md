@@ -241,7 +241,7 @@ the solution body (correct or buggy), never the prompt.
 variants must parse to exactly the same AST as their original; the renaming
 variant must parse to the same AST after applying the rename map.
 
-### Amendment 6 — 2026-12-07
+### Amendment 6 — 2026-12-08
 Added before any variant is built and before any model run. Clarifies
 Amendment 5 by choosing its literal reading; no decision rule is changed.
 
