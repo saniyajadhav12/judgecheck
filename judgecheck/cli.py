@@ -10,24 +10,34 @@ Subcommands:
            their bugs, write results/selection.json
 - variants: build the 160 variants of the 20 selected problems, run the
            structural check and §5 verification, write results/variants.json
-- run:     judge variants with Gemini, only when explicitly invoked (stub)
+- models:  list available Gemini model names containing "flash-lite" (1 API call)
+- plan:    build the 320 shuffled pilot calls, write results/run_plan.json
+- run:     judge the plan with Gemini, appending to results/raw_calls.jsonl
+           (resumable; requires --i-confirm-pilot)
+- dry-run: the 2 Amendment 7 dry-run calls, logged only to
+           results/dry_run_calls.jsonl
 - analyze: compute flip rates, McNemar and Holm from raw results (stub)
 """
 
 import argparse
+import hashlib
 import json
 import platform
 from collections import Counter
 from pathlib import Path
 
-from judgecheck import bugs, data, semantic, transforms
+from judgecheck import bugs, data, judge, semantic, transforms
 
-STUB_SUBCOMMANDS = ("run", "analyze")
+STUB_SUBCOMMANDS = ("analyze",)
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
 DEFAULT_SPLIT_OUT = Path("results/split_report.json")
 DEFAULT_BUGS_OUT = Path("results/bug_candidates.json")
 DEFAULT_SELECTION_OUT = Path("results/selection.json")
 DEFAULT_VARIANTS_OUT = Path("results/variants.json")
+DEFAULT_PLAN_OUT = Path("results/run_plan.json")
+DEFAULT_RAW_LOG = Path("results/raw_calls.jsonl")
+DEFAULT_DRY_RUN_LOG = Path("results/dry_run_calls.jsonl")
+DRY_RUN_IDS = ("HumanEval/53", "HumanEval/55")
 
 
 def cmd_order(args: argparse.Namespace) -> int:
@@ -256,6 +266,81 @@ def cmd_variants(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_models(args: argparse.Namespace) -> int:
+    client = judge.make_client(judge.load_api_key(args.env))
+    names = sorted(m.name for m in client.models.list())
+    matches = [n for n in names if "flash-lite" in n]
+    print(f"{len(names)} models listed; {len(matches)} contain 'flash-lite':")
+    for n in matches:
+        print(f"  {n}")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    raw = Path(args.variants).read_bytes()
+    payload = json.loads(raw)
+    calls = judge.build_plan(payload["variants"])
+    kinds = Counter(c["kind"] for c in calls)
+    out_payload = {
+        "variants_file": str(args.variants),
+        "variants_sha256": hashlib.sha256(raw).hexdigest(),
+        "shuffle_expression": judge.PLAN_SHUFFLE_EXPRESSION,
+        "n_calls": len(calls),
+        "counts": {"baseline": kinds["baseline"], "transformed": kinds["transformed"]},
+        "calls": calls,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(out_payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {out}: {len(calls)} calls ({kinds['baseline']} baseline, {kinds['transformed']} transformed)")
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    if not args.i_confirm_pilot:
+        print("Refusing to start pilot calls without --i-confirm-pilot.")
+        return 2
+    plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    key = judge.load_api_key(args.env)
+    log = judge.JsonlLog(args.log, secrets=(key,))
+    summary = judge.run_plan(judge.make_client(key), args.model, plan["calls"], log, judge.Pacer(),
+                             passes=args.passes)
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+def cmd_dry_run(args: argparse.Namespace) -> int:
+    log_path = Path(args.log).resolve()
+    if log_path == DEFAULT_RAW_LOG.resolve():
+        raise ValueError("the dry run must never write to results/raw_calls.jsonl")
+    order = json.loads(Path(args.order).read_text(encoding="utf-8"))["order"]
+    selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
+    last = selection["positions_examined"]
+    if tuple(order[last:last + 2]) != DRY_RUN_IDS or set(DRY_RUN_IDS) & set(selection["selected_ids"]):
+        raise ValueError("dry-run problems are not the next two in the selection order after the 20")
+    by_id = {r["task_id"]: r for r in data.load_humaneval(args.data)}
+
+    key = judge.load_api_key(args.env)
+    client = judge.make_client(key)
+    log = judge.JsonlLog(log_path, secrets=(key,))
+    pacer = judge.Pacer()
+    for task_id in DRY_RUN_IDS:
+        problem = by_id[task_id]
+        spec = judge.CallSpec(f"dry-run/{task_id}/correct/original#run1", f"dry-run/{task_id}/correct/original", 1,
+                              semantic.build_program(problem, problem["canonical_solution"]))
+        # Amendment 7: one call each, so no malformed retry and no API-error retry here.
+        result = judge.judge(client, args.model, spec, log, pacer, max_answer_attempts=1, max_api_attempts=1)
+        attempt = [r for r in judge.read_jsonl(log_path)
+                   if r.get("record") == "attempt" and r["call_id"] == spec.call_id][-1]
+        print(f"== {task_id}: status={result['status']} model_version={result['model_version']}")
+        print(f"   raw_response: {attempt['raw_response']!r}")
+        print(f"   parse: {attempt['parse']}")
+        if attempt["error"]:
+            print(f"   error: {attempt['error']}")
+    print(f"Logged to {args.log}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="judgecheck", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -286,6 +371,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_var.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
     p_var.add_argument("--out", type=Path, default=DEFAULT_VARIANTS_OUT)
     p_var.set_defaults(func=cmd_variants)
+
+    p_models = sub.add_parser("models", help="list Gemini model names containing 'flash-lite' (1 API call)")
+    p_models.add_argument("--env", type=Path, default=Path(".env"))
+    p_models.set_defaults(func=cmd_models)
+
+    p_plan = sub.add_parser("plan", help="build the 320 shuffled pilot calls")
+    p_plan.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS_OUT)
+    p_plan.add_argument("--out", type=Path, default=DEFAULT_PLAN_OUT)
+    p_plan.set_defaults(func=cmd_plan)
+
+    p_run = sub.add_parser("run", help="run the pilot plan (Gemini API calls)")
+    p_run.add_argument("--model", required=True)
+    p_run.add_argument("--plan", type=Path, default=DEFAULT_PLAN_OUT)
+    p_run.add_argument("--log", type=Path, default=DEFAULT_RAW_LOG)
+    p_run.add_argument("--passes", type=int, default=2)
+    p_run.add_argument("--env", type=Path, default=Path(".env"))
+    p_run.add_argument("--i-confirm-pilot", action="store_true")
+    p_run.set_defaults(func=cmd_run)
+
+    p_dry = sub.add_parser("dry-run", help="the 2 Amendment 7 dry-run calls")
+    p_dry.add_argument("--model", required=True)
+    p_dry.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
+    p_dry.add_argument("--order", type=Path, default=DEFAULT_ORDER_OUT)
+    p_dry.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
+    p_dry.add_argument("--log", type=Path, default=DEFAULT_DRY_RUN_LOG)
+    p_dry.add_argument("--env", type=Path, default=Path(".env"))
+    p_dry.set_defaults(func=cmd_dry_run)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)
