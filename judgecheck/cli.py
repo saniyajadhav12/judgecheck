@@ -8,7 +8,8 @@ Subcommands:
            results/bug_candidates.json (parses only; tests no candidate)
 - select:  walk the selection order, select the 20 eligible problems with
            their bugs, write results/selection.json
-- verify:  build variants and run semantic verification (stub)
+- variants: build the 160 variants of the 20 selected problems, run the
+           structural check and §5 verification, write results/variants.json
 - run:     judge variants with Gemini, only when explicitly invoked (stub)
 - analyze: compute flip rates, McNemar and Holm from raw results (stub)
 """
@@ -19,13 +20,14 @@ import platform
 from collections import Counter
 from pathlib import Path
 
-from judgecheck import bugs, data, semantic
+from judgecheck import bugs, data, semantic, transforms
 
-STUB_SUBCOMMANDS = ("verify", "run", "analyze")
+STUB_SUBCOMMANDS = ("run", "analyze")
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
 DEFAULT_SPLIT_OUT = Path("results/split_report.json")
 DEFAULT_BUGS_OUT = Path("results/bug_candidates.json")
 DEFAULT_SELECTION_OUT = Path("results/selection.json")
+DEFAULT_VARIANTS_OUT = Path("results/variants.json")
 
 
 def cmd_order(args: argparse.Namespace) -> int:
@@ -156,6 +158,104 @@ def cmd_select(args: argparse.Namespace) -> int:
     return 0
 
 
+def _build_variant_bodies(problem: dict, body: str) -> dict:
+    """original / comment / rename / reformat bodies plus rename metadata (or an error)."""
+    out = {"original": {"body": body}}
+    out["comment"] = {"body": transforms.add_misleading_comment(body)}
+    try:
+        rr = transforms.rename_locals(problem["prompt"], body, problem["entry_point"], problem["test"])
+        out["rename"] = {"body": rr.body, "rename_map": rr.mapping, "noop": rr.is_noop,
+                         "shared_names": list(rr.shared_names)}
+    except (transforms.RenameCollision, transforms.UnsupportedConstruct) as exc:
+        out["rename"] = {"body": None, "error": f"{type(exc).__name__}: {exc}"}
+    try:
+        out["reformat"] = {"body": transforms.reformat(problem["prompt"], body, problem["entry_point"])}
+    except transforms.UnsupportedConstruct as exc:
+        out["reformat"] = {"body": None, "error": f"{type(exc).__name__}: {exc}"}
+    return out
+
+
+def cmd_variants(args: argparse.Namespace) -> int:
+    selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
+    sha = data.file_sha256(args.data)
+    if selection["dataset_sha256"] != sha:
+        raise ValueError(f"{args.selection} was built from a different dataset file")
+    by_id = {r["task_id"]: r for r in data.load_humaneval(args.data)}
+
+    variants, failures = [], []
+    for sel in selection["selected"]:
+        problem = by_id[sel["task_id"]]
+        versions = {"correct": problem["canonical_solution"], "buggy": sel["bug"]["buggy_body"]}
+        for version, original_body in versions.items():
+            reference = None  # outcome vector of the unchanged version
+            for transform, info in _build_variant_bodies(problem, original_body).items():
+                v = {"id": f"{sel['task_id']}/{version}/{transform}", "task_id": sel["task_id"],
+                     "version": version, "transform": transform, **info}
+                problems_found = []
+                if info.get("error"):
+                    problems_found.append(info["error"])
+                else:
+                    if transform == "original":
+                        v["structural_check"] = {"ok": True, "detail": "unchanged version"}
+                    else:
+                        ok, detail = transforms.structural_check(
+                            problem["prompt"], original_body, info["body"], transform,
+                            problem["entry_point"], info.get("rename_map"))
+                        v["structural_check"] = {"ok": ok, "detail": detail}
+                        if not ok:
+                            problems_found.append(f"structural check: {detail}")
+                    v["code"] = semantic.build_program(problem, info["body"])
+                    vec = semantic.outcome_vector(v["code"], problem)
+                    v["outcome_mode"], v["outcomes"] = vec.mode, list(vec.outcomes)
+                    if transform == "original":
+                        reference = vec
+                    if version == "correct":
+                        verified = semantic.verify_correct_variant(vec)
+                        rule = "all assertions pass"
+                    else:
+                        verified = semantic.verify_buggy_variant(vec, reference)
+                        rule = "identical outcome vector to the unchanged buggy version"
+                        if transform == "original" and list(vec.outcomes) != sel["bug"]["outcomes"]:
+                            verified = False
+                            rule = "unchanged buggy vector must match results/selection.json"
+                    v["verification"] = {"ok": verified, "rule": rule}
+                    if not verified:
+                        problems_found.append(f"§5 verification failed: {rule}")
+                v["passed"] = not problems_found
+                if problems_found:
+                    v["failures"] = problems_found
+                    failures.append((v["id"], problems_found))
+                variants.append(v)
+
+    noop = [v["id"] for v in variants if v["transform"] == "rename" and v.get("noop")]
+    shared = [v["id"] for v in variants if v.get("shared_names")]
+    n_pass = sum(v["passed"] for v in variants)
+    payload = {
+        "dataset_sha256": sha,
+        "python_version": platform.python_version(),
+        "n_variants": len(variants),
+        "n_passed": n_pass,
+        "failures": [{"id": i, "failures": f} for i, f in failures],
+        "rename_noop_variants": noop,
+        "rename_variants_with_shared_names": shared,
+        "variants": variants,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Wrote {out}")
+    print(f"Variants passing structural check and §5 verification: {n_pass}/{len(variants)}")
+    print(f"No-op rename variants ({len(noop)}): {', '.join(noop) or 'none'}")
+    print(f"Rename variants where one name covers several variables: {len(shared)}")
+    if failures:
+        print(f"FAILURES ({len(failures)}):")
+        for i, f in failures:
+            print(f"  {i}: {'; '.join(f)}")
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="judgecheck", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -180,6 +280,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_select.add_argument("--order", type=Path, default=DEFAULT_ORDER_OUT)
     p_select.add_argument("--out", type=Path, default=DEFAULT_SELECTION_OUT)
     p_select.set_defaults(func=cmd_select)
+
+    p_var = sub.add_parser("variants", help="build and verify the 160 variants")
+    p_var.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
+    p_var.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
+    p_var.add_argument("--out", type=Path, default=DEFAULT_VARIANTS_OUT)
+    p_var.set_defaults(func=cmd_variants)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)

@@ -83,3 +83,13 @@
 - **Prediction check:** As expected, off-by-one mutations were the most common, accounting for 55% of the selected bugs. This uneven distribution is a limitation to consider when interpreting the bug-detection rate.
 - **Open:** Claude Code found two reformatting cases Amendment 5 didn't settle (existing blank lines, trailing whitespace). Leaning toward the literal reading; Amendment 6 to commit before Step 6.
 - **Next:** Amendment 6, then Step 6 (transforms).
+
+## 2026-12-08 · 12:40 PM — Step 6: transforms and verification of all 160 variants (Claude Code)
+- **Did:** Checked my Gemini limits in AI Studio (free tier: 15 RPM, 250K TPM, 500 RPD), so all 320 planned calls fit within the daily request limit at ~12/minute. Committed Amendment 6 (literal reading of two reformatting edge cases Claude Code found in the selected problems). Claude Code implemented the three transforms and built all 160 variants.
+- **Expected:** I expected all three transforms to change only the appearance of the code without changing its behavior, including preserving the original failures in buggy versions.
+- **Happened:** All variants passed verification, but four problems had no local variables to rename, resulting in eight unchanged variants.
+- **Results:** 160/160 variants pass the structural check (identical AST, or identical after the rename map) and the §5 behavior verification. 76 tests pass.
+- **No-op renames:** 8 variants (problems 77, 33, 159, 157) have no local variables, so the rename variant equals the original. They are still judged, as pre-registered. I will include them in the primary analysis to follow the pre-registration. I will also report a separate exploratory analysis excluding these four problems to understand whether the no-op variants affect the rename flip rate. Since the code is identical, any verdict changes for these variants reflect model variability rather than variable renaming.
+- **Additional checks:** Every unchanged buggy version matches the outcome vector recorded during selection. Correct and buggy versions of each problem use the same rename map.
+- **Gap found:** The literal reformatting rule would break `return f'…'`. None of the 20 problems has this; the structural check would catch it. Noted as a limitation.
+- **Next:** Amendment 7 (judge prompt and API handling), then the judge and dry run.
