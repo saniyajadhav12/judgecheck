@@ -306,3 +306,21 @@ resumable: completed calls are never repeated.
 **Dry run.** Canonical solutions of HumanEval/53 and HumanEval/55 (the next
 two problems in the selection order after the 20), one call each.
 Excluded from all analysis.
+```
+
+ ### Amendment 8 — 2026-12-08
+Added before any model call. Clarifies Amendment 7; no decision rule is changed.
+
+- **Order before shuffling:** calls are listed in results/variants.json
+  order (selection order; correct then buggy; original, comment, rename,
+  reformat), with the 5 baseline runs of each unchanged version
+  consecutive in run-index order; then `random.Random(7375).shuffle(calls)`.
+- **API retries:** "up to 6 attempts" means 6 attempts in total (5 retries).
+  Other 4xx errors (e.g. 400, 403) are not retried; the run stops, since
+  they indicate a bad key or model name.
+- **Dry run:** exactly one request per dry-run problem; neither the
+  malformed retry nor API retries apply.
+- **Parsing:** a response with no text (e.g. blocked) is malformed. A
+  `reason` containing only whitespace counts as non-empty (literal reading).
+- **Resuming:** a call interrupted before its final result is redone from
+  scratch; calls with a final result are never repeated.
