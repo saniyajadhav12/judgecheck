@@ -3,6 +3,8 @@
 Saniya Jadhav · INFO 7375 · Final Project
 All times US Eastern. Entries are written as the work happens; nothing is backfilled except where marked "(logged after the fact)". Entries marked ~ are estimates bounded by git commit times.
 
+**How entries map to the course rubric (added 2026-12-17, after Frictional audit run 1):** Entries before 2026-12-17 use my own labels: Did / Expected → Attempts; Happened / Issues found / Interruption → Friction and response; Claude's part / Claude Code's part / Changes I made / Where Claude was wrong → Human and AI contributions; Reflection / What I learned / Prediction check → Learning and uncertainty; commit times in entries plus the Commit index at the end → Traceable process. Entries from the 2026-12-17 01:41 PM audit entry onward use the rubric's labels directly.
+
 ---
 
 ## Part 1 — Pitch film (October 2026)
@@ -277,6 +279,50 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Learning and uncertainty:** I learned that an automated audit can identify missing sections, inconsistent formatting, and gaps in traceability, but it cannot fully evaluate the quality of my reflections or determine how much I actually learned. Some findings resulted from differences in formatting rather than missing content. I need to distinguish between satisfying the automated checks and genuinely meeting the course rubric.
 - **Traceable process:** Report saved as reports/frictional-audit-1.md; audited revision 41e7807.
 - **Next:** Add LICENSE, check .DS_Store, then address the FRICTIONAL.md findings by adding a label-mapping note, commit index, and clearly marked additions where necessary.
+
+## 2026-12-17 · 01:55 PM — Corrections from checking the journal against git log
+- **Attempts:** Listed every commit in Eastern time (`git log --reverse`), matched each journal entry to its commits, and inspected the suspected duplicate commits with `git show --stat` and `git show 40509a8`. Also added an MIT LICENSE and OpenAI's HumanEval licence next to both dataset copies (809cb2e), after the audit flagged the missing licence.
+- **Friction and response:**
+  - Step 3's heading says 2026-12-07 ~6:30 PM, but the runner and the entry itself were committed together in 14c5fff at 11:07 PM. The earlier time was an estimate, and I cannot confirm the exact start time. I am recording the verified commit time rather than replacing one estimate with another.
+  - Amendment 6 was first committed in d9937e2 (2026-12-07, 11:37 PM) with its heading dated 2026-12-07. Commit 40509a8 (2026-12-08, 11:40 AM) changed only that heading date to 2026-12-08; the Step 6 entry describes 40509a8 as the Amendment 6 commit. Both commits came before any transform code (cf6f5d7, 12:48 PM), so the pre-registration order holds. I left PREREGISTRATION.md unchanged rather than edit it after the pilot. I do not have a confirmed reason for the date change, but the commit history verifies that the amendment text was already present before implementation. This resolves the open Amendment 6 item in the Step 6 entry.
+  - The two "Select the 20 pilot problems" commits are not duplicates: 24774e1 holds the code and results, 3eb27eb only the journal entry.
+  - The brief revision after the pilot (ad1828c, 2026-12-08 5:15 PM) had no journal entry. I updated the brief to name my target role (SDE), replace the alternatives placeholder with tools I had actually checked, and bring it up to date with the completed pilot, its results and limitations (logged after the fact).
+  - Checked with `git log -S` which commit first added each entry. The November decisions, planning, repo push, dataset verified, pilot run and Amendment 9 entries were first committed in 5a0dde2 (2026-12-08, 5:09 PM), and Step 7 in 683cafe (4:49 PM), later than their headings. Part 2's heading says it was logged on 2026-12-06. I cannot confirm exactly when these entries were originally written. The Git history establishes when they were first committed, but not when they were drafted. I am documenting this discrepancy rather than changing the original headings or claiming that the entries were written earlier without evidence.
+- **Human and AI contributions:** I ran the git commands. Claude matched entries to commits and drafted this entry, the label-mapping note and the commit index. Claude first misread the history, saying no journal commits existed on Dec 7, and corrected this after `git log -- FRICTIONAL.md` showed the journal was committed alongside the code. I accepted the approach of documenting corrections separately rather than rewriting earlier entries because I wanted to preserve the original record while making it easier to verify.
+- **Learning and uncertainty:** I learned that having a detailed journal does not automatically make the process traceable. Without commit references, it is difficult for someone else to verify when decisions were made and whether they happened before implementation or data collection. I also noticed that Claude could misinterpret the Git history, even when the evidence was available. Adding the commit index makes the process easier to verify independently. Where I cannot confirm an exact time or the reason behind a past decision, I would rather acknowledge that uncertainty than reconstruct an explanation.
+- **Traceable process:** Commit index added at the end of this file.
+- **Next:** Rerun the Frictional audit to see what changed.
+
+---
+
+## Commit index (added 2026-12-17, from `git log`, US Eastern)
+
+| Journal entry | Commits | Note |
+|---|---|---|
+| Part 1: pitch film (Oct) | none | Before the repo existed; film submitted on Canvas |
+| Part 2: November decisions | none | Decisions only; entries first committed in 5a0dde2 (12-08 5:09 PM), although Part 2's heading says logged 2026-12-06 |
+| 12-06 before 8:30 PM: scoping, audit announced, build plan | none | Entries first committed in 5a0dde2 (12-08 5:09 PM), logged after the fact |
+| 12-06 8:30 PM: build prediction | a74bcee (8:54 PM) | Committed before any code |
+| 12-06 ~8:55 PM: repo created, first push | a74bcee (8:54 PM) | Entry first committed in 5a0dde2 (12-08 5:09 PM) |
+| 12-06 ~9:00 PM: Option A | e46d1ff (9:13 PM) | |
+| 12-06 ~9:10 PM: pre-registration | e46d1ff (9:13 PM), 97b9d09 (9:15 PM) | |
+| 12-06 ~9:25 PM: Step 1 scaffold | 1595963 (9:28 PM) | |
+| 12-06 9:30 PM: dataset verified | none | Check of the file in 1595963; entry first committed in 5a0dde2 (12-08 5:09 PM) |
+| 12-06 ~9:40 PM: correction | 1409728 (9:46 PM) | |
+| 12-06 ~9:54 PM: Step 2 loader | a43f522 (9:56 PM) | |
+| 12-07 Step 3: semantic runner | 6150c2e, 7106e03 (12-06 10:03, 10:08 PM); 14c5fff (12-07 11:07 PM) | Heading time corrected in Part 4 |
+| 12-07 11:20 PM: Step 4 bug injection | d7e5718 (11:13 PM), f48d3d0 (11:26 PM) | |
+| 12-07 11:37 PM: Step 5 selection | a07f003 (11:31 PM), d9937e2 (11:37 PM), 24774e1 (11:38 PM), 3eb27eb (11:40 PM) | 24774e1 = code; 3eb27eb = journal only, same message |
+| 12-08 12:40 PM: Step 6 transforms | 40509a8 (11:40 AM), cf6f5d7 (12:48 PM) | 40509a8 changed only Amendment 6's date; see Part 4 |
+| 12-08 2:39 PM: Step 7 judge, dry run | b9feee1 (12:54 PM), 57508b2 (1:36 PM), 334e7aa (1:38 PM), 1930822 (2:36 PM), a68bff1 (2:37 PM) | Entry first committed in 683cafe (4:49 PM) |
+| 12-08 ~3:20 PM: pilot run | dbe164c (3:25 PM) | Entry first committed in 5a0dde2 (5:09 PM) |
+| 12-08 ~4:35 PM: Amendment 9, manual coding | 92f5b3e (3:26 PM), 5868bf8 (4:40 PM) | Entry first committed in 5a0dde2 (5:09 PM) |
+| 12-08 4:46 PM: results | 024428c (4:40 PM), 683cafe (4:49 PM) | |
+| 12-08 README | 5a0dde2 (5:09 PM) | Skeleton in 1595963 |
+| 12-08 second correction | 5a0dde2 (5:09 PM) | |
+| (no entry) brief revised after pilot | ad1828c (5:15 PM) | Logged in Part 4 |
+| 12-17 prediction, secret scan, audit run 1 | d7a61c0, 41e7807, e6c46bf | |
+| 12-17 licence | 809cb2e (1:46 PM) | |
 
 ---
 
