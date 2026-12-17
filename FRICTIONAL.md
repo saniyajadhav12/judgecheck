@@ -263,6 +263,13 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **I predict the secret scan will find:** No API keys in the Git history, because I added the `.env` files to `.gitignore` and checked for exposed secrets before the initial push. However, I still need to verify the entire commit history.
 - **Waiting on:** TA answer on Gemini vs. `claude -p`, and whether the paper is still due.
 
+## 2026-12-17 · 01:27 PM — Secret scan of full git history
+- **Did:** Ran five checks across all branches and commits: committed .env files, the Google key prefix "AIza" in any commit, ignore rules for promptfoo-trial/.env and the root .env, tracked env-like files, and how judge.py loads the key.
+- **Expected:** I expected the scan to find no exposed API keys or committed .env files because I had taken precautions before the initial push. However, I wanted to verify the entire Git history rather than assume that checking the current repository was enough.
+- **Happened:** No .env file was ever committed; no commit contains "AIza"; promptfoo-trial/.env and the root .env are both ignored (`git check-ignore` confirmed the root rule in .gitignore line 1); the only tracked env-like file is .env.example; judge.py reads GEMINI_API_KEY from .env via dotenv and never logs it.
+- **Limits:** Only searched for the Google key format. The capstone spec also disallows a key in a local .env file; whether the local Gemini key is acceptable is pending the TA's answer.
+- **Prediction check:** My prediction was correct within the scope of the scan. No Google API keys were found in the Git history. This also reminded me that preventing credentials from being committed and complying with the capstone's credential-handling requirements are two separate things.
+
 ---
 
 ## AI USE DISCLOSURE
