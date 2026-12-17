@@ -254,6 +254,17 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 
 ---
 
+## Part 4 — Capstone (December 2026)
+
+## 2026-12-17 · 01:15 PM — PREDICTION (capstone stage, before any work)
+- **I predict the remaining work will take:** 18–20 hours, including the Frictional audit, repository checks, final documentation, and video preparation.
+- **I predict the hardest part will be:** Making sure all the capstone requirements are met without changing the original experimental design or overstating the pilot results.
+- **I predict the Frictional audit will flag:** Missing evidence for some decisions, inconsistencies in timestamps, and gaps in documenting where AI-generated suggestions needed my judgment or verification.
+- **I predict the secret scan will find:** No API keys in the Git history, because I added the `.env` files to `.gitignore` and checked for exposed secrets before the initial push. However, I still need to verify the entire commit history.
+- **Waiting on:** TA answer on Gemini vs. `claude -p`, and whether the paper is still due.
+
+---
+
 ## AI USE DISCLOSURE
 
 **Tool(s) used:** Claude (claude.ai) for planning, experimental design and documentation; Claude Code for implementation; ChatGPT for methodological discussions and documentation.
