@@ -270,6 +270,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Limits:** Only searched for the Google key format. The capstone spec also disallows a key in a local .env file; whether the local Gemini key is acceptable is pending the TA's answer.
 - **Prediction check:** My prediction was correct within the scope of the scan. No Google API keys were found in the Git history. This also reminded me that preventing credentials from being committed and complying with the capstone's credential-handling requirements are two separate things.
 
+## 2026-12-17 · 01:41 PM — Frictional audit, first run
+- **Attempts:** Ran `./frictional audit ~/AI_Workspace/judgecheck --out ~/frictional-report-1` on commit 41e7807, without --run (container test). I expected the audit to flag missing evidence, timestamp inconsistencies, and gaps in documenting human and AI contributions.
+- **Friction and response:** The report had no P0/P1 items, only P2: no LICENSE; README lacks recognised Install/Usage/Test/License headings; FRICTIONAL.md rubric rows mostly unrecognised because my entries use my own labels; 0 commit references in the log. I was surprised that the audit did not identify any critical issues. However, I had not considered that using my own labels and omitting commit hashes would make the journal harder to evaluate and trace.
+- **Human and AI contributions:** I ran the audit. Claude grouped the findings and suggested fixing them without rewriting old entries (label-mapping note, commit index, marked additions only). I accepted this approach because it improves traceability while preserving the original record of my decisions and reflections.
+- **Learning and uncertainty:** I learned that an automated audit can identify missing sections, inconsistent formatting, and gaps in traceability, but it cannot fully evaluate the quality of my reflections or determine how much I actually learned. Some findings resulted from differences in formatting rather than missing content. I need to distinguish between satisfying the automated checks and genuinely meeting the course rubric.
+- **Traceable process:** Report saved as reports/frictional-audit-1.md; audited revision 41e7807.
+- **Next:** Add LICENSE, check .DS_Store, then address the FRICTIONAL.md findings by adding a label-mapping note, commit index, and clearly marked additions where necessary.
+
 ---
 
 ## AI USE DISCLOSURE
