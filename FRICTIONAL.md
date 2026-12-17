@@ -293,6 +293,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Commit index added at the end of this file.
 - **Next:** Rerun the Frictional audit to see what changed.
 
+## 2026-12-17 · 02:08 PM — Frictional audit, second run
+- **Attempts:** Reran `./frictional audit ~/AI_Workspace/judgecheck --out ~/frictional-report-2` on commit fbf18b5, after adding the LICENSE (809cb2e) and the journal fixes (fbf18b5).
+- **Friction and response:** LICENSE is no longer flagged. Commit references rose from 0 to 2: the tool counts hashes written inside entries, not the commit index table. Rubric-row counts barely changed (e.g. Attempts 7/13 → 9/15) because the flagged entries are older ones using my own labels. The README Install/Usage item remains. I expected a bigger improvement in traceability after adding the commit index, but I now understand why the tool does not recognise it. The changes still make the journal easier for a human reader to verify.
+- **Human and AI contributions:** I ran the audit. Claude compared the two reports and recommended not relabelling old entries, since that would add new text to past entries; the label-mapping note explains them instead. I accepted this recommendation because improving the audit scores is less important than preserving the original record of my work.
+- **Learning and uncertainty:** I learned that higher audit counts do not necessarily mean better documentation, and lower counts do not necessarily mean missing evidence. The tool checks for recognisable patterns but cannot fully assess the quality or context of an entry. The commit index improves traceability even though the tool does not count it. I would rather keep the remaining findings visible than modify old entries just to achieve a cleaner report.
+- **Traceable process:** Report saved as reports/frictional-audit-2.md; audited revision fbf18b5.
+- **Next:** README rewrite (Install, Usage, Test, License sections), then replay mode.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
@@ -323,6 +331,7 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 | (no entry) brief revised after pilot | ad1828c (5:15 PM) | Logged in Part 4 |
 | 12-17 prediction, secret scan, audit run 1 | d7a61c0, 41e7807, e6c46bf | |
 | 12-17 licence | 809cb2e (1:46 PM) | |
+| 12-17 journal fixes (mapping note, index, corrections) | fbf18b5 (2:08 PM) | Audited in run 2 |
 
 ---
 
