@@ -333,6 +333,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Raw log committed in 68659e7, before analysis.
 - **Next:** `analyze --backend claude` and `compare`, outputs committed before reading them.
 
+## 2026-12-18 · 02:10 PM — Claude results and cross-model comparison
+- **Attempts:** Committed the Claude analysis and cross-model comparison (64ba301) before reading them, then read results/claude/results_table.md, results/claude/cross_model.md and the raw reasons for HumanEval/122 and 64.
+- **Friction and response:** Primary (pre-registered): no transform met the §9 rule for Claude (all 6 tests no). Claude flipped 1 of 115 comparable transformed variants (HumanEval/122 correct/rename) vs Gemini's 11 of 120. Bug detection 20/20 (Gemini 18/20; Claude also caught 123 and 157). Claude's correct-code baseline flip rate was 2/92 (Gemini 0/200). No variant flipped for both models (cross_model.md: 0 both, 8 Gemini only, 1 Claude only, 106 neither, 5 not comparable). Claude broke the JSON contract on ~11% of attempts vs Gemini's 0.3%.
+- **Human and AI contributions:** Claude (chat) initially said Claude's 64 baseline runs disagreed; the raw log shows 2 valid runs, both "incorrect" (empty string), and 3 malformed, so there is no reference only because 2 valid runs is below the minimum of 3. I checked the raw reasons myself before accepting the interpretation.
+- **Learning and uncertainty:** The keyword check counted Claude's 122 flip as mentioning its transform ("v1"), but the reason only quotes the renamed code; it is a false positive of my own exploratory check. On the unchanged 122, Claude raised the same negative-number edge case in every run and decided inconsistently (3 correct, 1 incorrect, 1 malformed), so the flip fits its baseline indecision. Both models struggle with the same two problems (64: empty string; 122: negative numbers), consistent with the prompt's "all valid inputs" standard being stricter than the tests. Post-hoc, not pre-registered: Claude's malformed answers appear to cluster on these borderline problems.
+- **Traceable process:** Outputs in 64ba301; inputs pinned by SHA-256 in each file.
+- **Next:** Saturday: fresh-clone test, RUN_LOG.md, CLAUDE.md nine sections + card, attestation, honest run, README, PR.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
