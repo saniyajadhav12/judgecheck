@@ -325,6 +325,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Backend in cd79efd; dry-run log results/claude/dry_run_calls.jsonl committed with this entry, before the pilot run.
 - **Next:** Run the 320-call Claude pilot.
 
+## 2026-12-18 · 02:02 PM — Claude pilot run (320 calls)
+- **Attempts:** Ran `caffeinate -i python -m judgecheck run --backend claude --i-confirm-pilot`. Checked the log's structure without viewing any verdicts or reasons, then committed results/claude/raw_calls.jsonl (68659e7) before any analysis.
+- **Friction and response:** 320/320 calls completed in one pass: 311 valid, 9 still malformed after the retry (invalid runs). 349 attempts = 320 + 29 retries; 20 calls were rescued by the retry. No API errors, no usage-limit stop, one model version (claude-sonnet-5-5) throughout, no credential fields in the log. 38 malformed attempts (~11%) vs Gemini's 1 in 321: 25 added extra keys (note, reason_note, confidence_note, extra, extra_note, reason_detail, hmm), 4 had a key named "}", 1 added "tool_calls" although tools were disabled, 4 were not JSON at all, 4 were cut off mid-string, 1 omitted confidence.
+- **Human and AI contributions:** Claude (chat) wrote the structure-check scripts so I could inspect the failures without seeing verdicts.
+- **Learning and uncertainty:** The strict parser with no response schema is what made these contract violations visible; with --json-schema they would have been silently forced into shape. Claude broke the output contract about 1 time in 9, Gemini almost never.
+- **Traceable process:** Raw log committed in 68659e7, before analysis.
+- **Next:** `analyze --backend claude` and `compare`, outputs committed before reading them.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
