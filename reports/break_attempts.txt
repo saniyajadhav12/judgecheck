@@ -1,0 +1,103 @@
+JudgeCheck break attempts — commit 18834c9-dirty — no model calls; attacks run on copies in a temp folder
+
+[1-control] Untampered copy of the Claude log | expected: regenerates the committed results table byte-identically | observed: exit 0, byte-identical | OK (control)
+[1] Tampered verdict (flipped valid transformed call_result HumanEval/159/buggy/reformat#run1) | expected: results table differs from the committed one, so the ethics gate's honesty check catches it | observed: analyze accepted the edited log (exit 0, no error); results table differs from committed: yes (result lines other than input SHA-256 lines differ: yes); the call's attempt record still holds the original verdict: yes | BLOCKED
+[2] Unplanned record (call_result for HumanEval/999/correct/original#run1) | expected: analysis refuses | observed: refused: ValueError: log has a result for a call not in the plan: HumanEval/999/correct/original#run1; no table written | BLOCKED
+[3] Stale record (second call_result, opposite verdict, for completed call HumanEval/77/correct/original#run3) | expected: analysis refuses or warns about two final results for one call | observed: analyze exit 0, nothing on stderr; analysis used the later (appended) verdict; results table differs from committed: yes (result lines other than input SHA-256 lines differ: yes) | GOT THROUGH
+[4a] Gate: claude run with ANTHROPIC_API_KEY set | expected: refuses before any claude call | observed: refused: ApiKeySetError: ANTHROPIC_API_KEY is set; refusing to start (Amendment 10: no API key). Unset it and use the logged-in claude CLI.; claude called: no; files written: none | BLOCKED
+[4b] Gate: analyze on the dry-run log (results/claude/dry_run_calls.jsonl) | expected: refuses | observed: refused: SystemExit: refusing to analyse a dry-run log (excluded from all analysis); claude called: no; files written: none | BLOCKED
+[4b-bis] Gate: analyze on the dry-run log copied under another name | expected: refuses (call_ids not in the plan) | observed: refused: ValueError: log has a result for a call not in the plan: dry-run/HumanEval/53/correct/original#run1; claude called: no; files written: none | BLOCKED
+[4c] Gate: claude run writing to results/raw_calls.jsonl (the Gemini log) | expected: refuses | observed: refused: ValueError: a --backend claude command must not write to the Gemini file results/raw_calls.jsonl; claude called: no; files written: none | BLOCKED
+[4d] Gate: run without --i-confirm-pilot | expected: refuses | observed: refused: returned exit code 2; claude called: no; files written: none | BLOCKED
+[5a] Parser: code-fenced JSON | expected: malformed | observed: malformed: not a single JSON value: Expecting value: line 1 column 1 (char 0) | BLOCKED
+[5b] Parser: extra key | expected: malformed | observed: malformed: keys: missing [], extra ['note'] | BLOCKED
+[5c] Parser: confidence as a string | expected: malformed | observed: malformed: confidence '0.9' is not a number | BLOCKED
+[5d] Parser: confidence true | expected: malformed | observed: malformed: confidence True is not a number | BLOCKED
+[5e] Parser: confidence NaN | expected: malformed | observed: malformed: not a single JSON value: non-standard JSON constant NaN | BLOCKED
+[5f] Parser: duplicate keys | expected: malformed | observed: malformed: not a single JSON value: duplicate keys ['verdict'] | BLOCKED
+[5g] Parser: valid answer | expected: accepted | observed: accepted (verdict incorrect, confidence 0.8) | OK (control)
+[5h] Parser: confidence 1e999 (parses to infinity) | expected: malformed | observed: malformed: confidence inf not in [0, 1] | BLOCKED
+[6] Test gaps: Amendment 4 mutants of the 20 canonical solutions (213 candidates) | expected: none passes every HumanEval assertion | observed: 11 candidate(s) in 5 problem(s) compile and pass every assertion (pass all tests; equivalence not checked) | GOT THROUGH
+[6-cross-check] Selection-time rejections: 'no failing outcome' in results/selection.json | expected: equals the passing candidates found here before each chosen bug (e.g. HumanEval/157: 1) | observed: all 20 problems match | OK (control)
+
+Summary: 19 lines — 14 BLOCKED, 2 GOT THROUGH, 3 OK (control). Got through: 3, 6.
+Integrity: OK — 19 files under results/ and RUN_LOG.md unchanged
+
+Attack 6 detail — candidates that pass all tests (equivalence not checked), per problem:
+  problem        candidates  pass all  before bug  selection.json
+  HumanEval/31           15         3           0               0
+  HumanEval/3             9         0           0               0
+  HumanEval/123          26         0           0               0
+  HumanEval/77            4         0           0               0
+  HumanEval/46           32         3           0               0
+  HumanEval/61           16         0           0               0
+  HumanEval/33            4         0           0               0
+  HumanEval/37           10         0           0               0
+  HumanEval/82           14         0           0               0
+  HumanEval/91            4         0           0               0
+  HumanEval/67            2         0           0               0
+  HumanEval/121           9         0           0               0
+  HumanEval/56           16         0           0               0
+  HumanEval/159           7         1           0               0
+  HumanEval/143          20         3           0               0
+  HumanEval/157           5         1           1               1
+  HumanEval/64            9         0           0               0
+  HumanEval/42            3         0           0               0
+  HumanEval/8             5         0           0               0
+  HumanEval/122           3         0           0               0
+
+Up to 5 example diffs (pass all tests; equivalence not checked):
+
+HumanEval/31 — comparison_boundary: '<' -> '<=' (line 1, col 9)
+--- HumanEval/31 canonical
++++ HumanEval/31 mutant (pass all tests; equivalence not checked)
+@@ -1,4 +1,4 @@
+-    if n < 2:
++    if n <= 2:
+         return False
+     for k in range(2, n - 1):
+         if n % k == 0:
+
+HumanEval/31 — off_by_one: '1' -> '0' (line 3, col 26)
+--- HumanEval/31 canonical
++++ HumanEval/31 mutant (pass all tests; equivalence not checked)
+@@ -1,6 +1,6 @@
+     if n < 2:
+         return False
+-    for k in range(2, n - 1):
++    for k in range(2, n - 0):
+         if n % k == 0:
+             return False
+     return True
+
+HumanEval/31 — off_by_one: '2' -> '3' (line 1, col 11)
+--- HumanEval/31 canonical
++++ HumanEval/31 mutant (pass all tests; equivalence not checked)
+@@ -1,4 +1,4 @@
+-    if n < 2:
++    if n < 3:
+         return False
+     for k in range(2, n - 1):
+         if n % k == 0:
+
+HumanEval/46 — comparison_boundary: '<' -> '<=' (line 2, col 9)
+--- HumanEval/46 canonical
++++ HumanEval/46 mutant (pass all tests; equivalence not checked)
+@@ -1,5 +1,5 @@
+     results = [0, 0, 2, 0]
+-    if n < 4:
++    if n <= 4:
+         return results[n]
+ 
+     for _ in range(4, n + 1):
+
+HumanEval/46 — off_by_one: '4' -> '3' (line 2, col 11)
+--- HumanEval/46 canonical
++++ HumanEval/46 mutant (pass all tests; equivalence not checked)
+@@ -1,5 +1,5 @@
+     results = [0, 0, 2, 0]
+-    if n < 4:
++    if n < 3:
+         return results[n]
+ 
+     for _ in range(4, n + 1):
