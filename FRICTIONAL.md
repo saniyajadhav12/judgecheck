@@ -365,6 +365,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** b1dab24 (gate, breakdown script, VERIFICATION.md); gate output in reports/ethics_gate.txt.
 - **Next:** Honest run section (plausibility audit, break attempt, "what the machine could not know").
 
+## 2026-12-19 · 06:15 PM — Break attempts and honest run
+- **Attempts:** Claude Code built scripts/break_attempts.py (6 attacks on copies, no model calls, integrity check on results/ and RUN_LOG.md) and its tests (220 pass). Ran it into reports/break_attempts.txt (c6a6e8e). Then checked the 5 example test-gap mutants with scripts/mutant_examples_check.py and wrote docs/HONEST_RUN.md.
+- **Friction and response:** 14 BLOCKED, 2 GOT THROUGH, 3 controls OK. Got through: (3) a second contradictory result for a completed call is used silently; (6) 11 of 213 mutants pass every HumanEval test. Of the 5 example mutants, 3 are genuinely wrong (is_prime(2) returns False; fib4(4) raises IndexError) and 2 showed no difference. Claude Code's first control failed because the results table records input paths; it fixed the copy layout and the control then matched byte for byte.
+- **Human and AI contributions:** Claude (chat) predicted attack 3 would get through and which example mutants were genuinely wrong; both were confirmed by running, not accepted on prediction. The mutant check uses functions re-typed from the report's diffs, not the harness's own mutant files.
+- **Learning and uncertainty:** My ground truth can call a wrong program correct, so some "false alarms" may be right answers; this links to the 64/122 edge cases. I reported attack 3 instead of fixing it in the analysis after the results were in. The other 6 surviving mutants are unchecked.
+- **Traceable process:** c6a6e8e (break attempts); HONEST_RUN.md and the mutant check in this commit.
+- **Next:** README rewrite.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
