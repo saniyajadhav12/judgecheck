@@ -365,13 +365,30 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** b1dab24 (gate, breakdown script, VERIFICATION.md); gate output in reports/ethics_gate.txt.
 - **Next:** Honest run section (plausibility audit, break attempt, "what the machine could not know").
 
-## 2026-12-19 · 06:15 PM — Break attempts and honest run
+## 2026-12-18 · 06:15 PM — Break attempts and honest run
 - **Attempts:** Claude Code built scripts/break_attempts.py (6 attacks on copies, no model calls, integrity check on results/ and RUN_LOG.md) and its tests (220 pass). Ran it into reports/break_attempts.txt (c6a6e8e). Then checked the 5 example test-gap mutants with scripts/mutant_examples_check.py and wrote docs/HONEST_RUN.md.
 - **Friction and response:** 14 BLOCKED, 2 GOT THROUGH, 3 controls OK. Got through: (3) a second contradictory result for a completed call is used silently; (6) 11 of 213 mutants pass every HumanEval test. Of the 5 example mutants, 3 are genuinely wrong (is_prime(2) returns False; fib4(4) raises IndexError) and 2 showed no difference. Claude Code's first control failed because the results table records input paths; it fixed the copy layout and the control then matched byte for byte.
 - **Human and AI contributions:** Claude (chat) predicted attack 3 would get through and which example mutants were genuinely wrong; both were confirmed by running, not accepted on prediction. The mutant check uses functions re-typed from the report's diffs, not the harness's own mutant files.
 - **Learning and uncertainty:** My ground truth can call a wrong program correct, so some "false alarms" may be right answers; this links to the 64/122 edge cases. I reported attack 3 instead of fixing it in the analysis after the results were in. The other 6 surviving mutants are unchecked.
 - **Traceable process:** c6a6e8e (break attempts); HONEST_RUN.md and the mutant check in this commit.
 - **Next:** README rewrite.
+
+## 2026-12-18 · 06:32 PM — Final Frictional audits and container run
+- **Attempts:** Created branch contrib/saniya-j-judgecheck-capstone for the remaining capstone work (earlier work was committed directly to main). Ran the Frictional audit (run 3), added verification notes to VERIFICATION.md, then ran it with --run (runs 4 and 5).
+- **Friction and response:** Run 3: README now recognised (install, usage, test, license headings with commands); no P0/P1 items. Run 4 did not start the container because Docker Desktop was not running. Run 5: in a clean python:3.12-slim container, setup (pip install -r requirements.txt) passed, but the tool stopped before the tests with "network-not-off": its check that the network was disabled for the test phase failed on Docker Desktop. The tool has no option to change this. Tests were verified separately in a fresh clone with no key (fresh-clone entry) and pass at 220.
+- **Human and AI contributions:** Claude (chat) read the receipt and identified the stop reason; I confirmed there is no network option in `--help`.
+- **Learning and uncertainty:** The remaining audit items are the FRICTIONAL.md rubric-row counts for older entries (left unrelabelled by decision) and VERIFICATION.md template fields the tool does not match to my headings. A clean-machine test run in the container remains unproven.
+- **Traceable process:** reports/frictional-audit-3.md, reports/frictional-audit-5.md, reports/frictional-run-receipt.json.
+- **Next:** Open the PR; portfolio case study; video.
+- **Correction:** In 8edbc67 I changed the date in the "Break attempts and honest run" heading from 2026-12-19 to 2026-12-18. It was written on 18 December at 06:15 PM; the template I used had the wrong date.
+
+## 2026-12-18 · 06:47 PM — PR opened and portfolio case study
+- **Attempts:** Opened PR #1 (contrib/saniya-j-judgecheck-capstone → main) with a description naming the gap, the course material, the verified-vs-inferred boundary and the one limitation. Wrote docs/CASE_STUDY.md for a technical hiring manager: problem, build (with a pipeline diagram), the measurable result, verified vs inferred, failure modes and a runnable demo.
+- **Friction and response:** The case study's diagram needed a code fence inside a file written through the terminal; I wrote placeholder markers and replaced them with sed, then checked that GitHub draws the diagram and that every link opens.
+- **Human and AI contributions:** Claude (chat) drafted the PR description and the case study from my committed results; I checked the rendered page and the links. Every number matches README.md and VERIFICATION.md.
+- **Learning and uncertainty:** The PR carries only the final capstone commits; most work went directly to main, which the description states rather than hides.
+- **Traceable process:** PR https://github.com/saniyajadhav12/judgecheck/pull/1; case study in 6b6e806.
+- **Next:** Record the video; then merge the PR, take the final commit hash, add the course-repo README, submit on Canvas and write the reflection.
 
 ---
 

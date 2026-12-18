@@ -1,0 +1,114 @@
+{
+  "runner": "frictional",
+  "receipt_version": 1,
+  "runtime": {
+    "name": "docker",
+    "version": "29.8.0"
+  },
+  "image": "python:3.12-slim",
+  "image_digest": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "image_id": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "image_platform": "linux/arm64",
+  "image_pulled": true,
+  "revision": "87bfc186f1cea2307e2c5de56d1af0276b94aaf8",
+  "source_tree": "working-tree copy at a supplied revision",
+  "started_at": "2026-12-18T23:27:29Z",
+  "finished_at": "2026-12-18T23:27:51Z",
+  "network": "setup",
+  "network_during_setup": "on",
+  "network_during_run": "off",
+  "network_check": "failed",
+  "isolated": true,
+  "environment": "posix-container",
+  "timing": "streamed",
+  "container": {
+    "name": "frictional-f292a9429931",
+    "label": "frictional=1",
+    "removed": true
+  },
+  "limits": {
+    "memory": "2g",
+    "cpus": 2,
+    "pids": 512,
+    "timeout_seconds": 600,
+    "log_bytes": 262144,
+    "transcript_lines": 5000,
+    "serve_wait_seconds": 60
+  },
+  "security": {
+    "bind_mounts": false,
+    "runtime_socket": false,
+    "no_new_privileges": true,
+    "cap_drop": "ALL",
+    "cap_add": [
+      "CHOWN",
+      "DAC_OVERRIDE",
+      "FOWNER",
+      "SETGID",
+      "SETUID"
+    ],
+    "user": "image default",
+    "published_port": null
+  },
+  "env": {
+    "CI": "true",
+    "PYTHONUNBUFFERED": "1",
+    "PIP_NO_INPUT": "1",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+  },
+  "copy": {
+    "files": 84,
+    "bytes": 3174913,
+    "symlinks_skipped": 0,
+    "cache_dirs_skipped": 8,
+    "credential_like_skipped": 2,
+    "other_skipped": 0
+  },
+  "planned": {
+    "setup": 1,
+    "run": 0,
+    "test": 1,
+    "serve": 0,
+    "history": 0
+  },
+  "commands": [
+    {
+      "phase": "setup",
+      "index": 1,
+      "source": "default: requirements.txt",
+      "cmd": "python -m pip install --no-cache-dir -r requirements.txt",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 12.177,
+      "t_start": 9.701,
+      "t_end": 21.878,
+      "log": "run/logs/setup-1.log",
+      "log_sha256": "3acebead06bc7d455f44a09a6bc1f86a03492ea8a15629f411ea361dd88345f6",
+      "output_truncated": false
+    }
+  ],
+  "phases": {
+    "setup": "passed",
+    "run": "not_run",
+    "test": "not_run"
+  },
+  "history": [],
+  "serve": null,
+  "overall": {
+    "setup": "passed",
+    "run": "not_run",
+    "test": "not_run",
+    "serve": "not_run",
+    "history": "not_run"
+  },
+  "transcript": {
+    "path": "run/transcript.jsonl",
+    "lines": 111,
+    "dropped": 0,
+    "sha256": "a7ec5e65485ecc17c7da195ad81d1d48637943379e21adc620ad55861234d581"
+  },
+  "error": null,
+  "stopped": "network-not-off",
+  "notes": []
+}
