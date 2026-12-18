@@ -56,7 +56,31 @@ Command: `./scripts/ethics_gate.sh`
 
 If either part fails, no run happens and nothing is reported until it passes. The latest output is saved in reports/ethics_gate.txt.
 
-## 4. Attestation
+## 4. Verification notes
+
+### Checks that failed and the revision that followed
+- Claude Code twice stated file positions from memory (Dec 7) that were wrong; I checked results/selection_order.json and it corrected them. Since then factual claims are checked against files (CLAUDE.md §7).
+- A code fence inside Amendment 7 broke Markdown rendering; recorded, not edited in place.
+- My first claude -p trial script failed: HumanEval/53 and 55 are not among the 20 pilot problems. I built the trial programs from the HumanEval file instead, which also kept trial calls off pilot problems.
+- Fresh-clone reproduction: results/analysis.json differed in one field (manual_coding_sheet_written). Diagnosed with git diff as bookkeeping, documented, file left unchanged.
+- The ethics gate's first saved output had a REVIEW line because tee had already created the report file; rerun after committing it.
+- The break-attempt control first failed because results tables record input paths; the copies were rebuilt in the repository layout and the control then matched byte for byte.
+- Break attempts 3 (stale record) and 6 (test gaps) got through; reported in docs/HONEST_RUN.md, not fixed after the results were in.
+- The Amendment 9 keyword check gave a false positive on Claude's one flip; caught by reading the reason.
+
+### Environment and exact commands
+macOS, Python 3.13.1 in .venv; Claude Code 2.1.349 signed in with my Northeastern account, ANTHROPIC_API_KEY unset; models gemini-3.5-flash-lite (2026-12-08) and claude-sonnet-5-5 (2026-12-18). Commands: `python -m pytest -q`; `python -m judgecheck order | select | variants | plan`; `python -m judgecheck run --backend claude --i-confirm-pilot`; `python -m judgecheck analyze [--backend claude]`; `python -m judgecheck compare`; `./scripts/ethics_gate.sh`; `python scripts/break_attempts.py`; `python scripts/malformed_breakdown.py <log>`; `python scripts/mutant_examples_check.py`.
+
+### Acceptance criteria fixed before checking
+- The §9 decision rules, thresholds and exclusions in PREREGISTRATION.md, each amendment committed before the data it governs.
+- 160/160 variants verified (AST + per-assertion outcome vectors) before any model call.
+- Raw logs committed unedited before any analysis.
+- Regenerated outputs byte-identical to the committed ones; ethics gate PASS; break-attempt integrity check unchanged; full test suite passing.
+
+### Who or what did the checking
+Scripts: the test suite (mocked, no model), the ethics gate, the break-attempt script, the fresh-clone reproduction, and the Frictional audit. Claude Code ran tests and regenerations when building each step. I reviewed every diff, re-checked AI claims against the files, ran both pilots, did the manual reason coding, and signed this attestation.
+
+## 5. Attestation
 
 I read every row above against the files it cites. A tool did not certify this; I did.
 
