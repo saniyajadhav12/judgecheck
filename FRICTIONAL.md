@@ -382,6 +382,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Next:** Open the PR; portfolio case study; video.
 - **Correction:** In 8edbc67 I changed the date in the "Break attempts and honest run" heading from 2026-12-19 to 2026-12-18. It was written on 18 December at 06:15 PM; the template I used had the wrong date.
 
+## 2026-12-18 · 06:47 PM — PR opened and portfolio case study
+- **Attempts:** Opened PR #1 (contrib/saniya-j-judgecheck-capstone → main) with a description naming the gap, the course material, the verified-vs-inferred boundary and the one limitation. Wrote docs/CASE_STUDY.md for a technical hiring manager: problem, build (with a pipeline diagram), the measurable result, verified vs inferred, failure modes and a runnable demo.
+- **Friction and response:** The case study's diagram needed a code fence inside a file written through the terminal; I wrote placeholder markers and replaced them with sed, then checked that GitHub draws the diagram and that every link opens.
+- **Human and AI contributions:** Claude (chat) drafted the PR description and the case study from my committed results; I checked the rendered page and the links. Every number matches README.md and VERIFICATION.md.
+- **Learning and uncertainty:** The PR carries only the final capstone commits; most work went directly to main, which the description states rather than hides.
+- **Traceable process:** PR https://github.com/saniyajadhav12/judgecheck/pull/1; case study in 6b6e806.
+- **Next:** Record the video; then merge the PR, take the final commit hash, add the course-repo README, submit on Canvas and write the reflection.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
