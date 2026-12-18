@@ -380,6 +380,7 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Learning and uncertainty:** The remaining audit items are the FRICTIONAL.md rubric-row counts for older entries (left unrelabelled by decision) and VERIFICATION.md template fields the tool does not match to my headings. A clean-machine test run in the container remains unproven.
 - **Traceable process:** reports/frictional-audit-3.md, reports/frictional-audit-5.md, reports/frictional-run-receipt.json.
 - **Next:** Open the PR; portfolio case study; video.
+- **Correction:** In 8edbc67 I changed the date in the "Break attempts and honest run" heading from 2026-12-19 to 2026-12-18. It was written on 18 December at 06:15 PM; the template I used had the wrong date.
 
 ---
 
