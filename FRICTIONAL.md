@@ -357,6 +357,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** All in this commit.
 - **Next:** Verified-data attestation and ethics gate.
 
+## 2026-12-18 · 03:50 PM — Verified-data attestation and ethics gate
+- **Attempts:** Wrote scripts/ethics_gate.sh (privacy: key patterns in every commit, tracked/ignored env files, untracked files, credential fields in logs; honesty: regenerate both analyses and the comparison from the committed logs and compare with the committed outputs). Saved the malformed-answer breakdown as scripts/malformed_breakdown.py, since it had only been an ad-hoc snippet. Wrote VERIFICATION.md (boundary table, every reported number traced to a command and file) and signed it.
+- **Friction and response:** The gate passed. Its first saved output showed one REVIEW line: `tee` had already created reports/ethics_gate.txt, so the gate listed its own output file as untracked. Reran after committing it for a clean record. The breakdown script reproduced the earlier counts exactly (Claude 38 malformed of 349 attempts; Gemini 1 of 352).
+- **Human and AI contributions:** Claude (chat) drafted the gate script and VERIFICATION.md; it also pointed out that the malformed breakdown had no committed script behind it. I read every row of both tables against the cited files before signing.
+- **Learning and uncertainty:** The honesty part checks that reported outputs come from scripts, not that my prose interprets them correctly; that is what my signature covers. The gate scans for known key formats only.
+- **Traceable process:** b1dab24 (gate, breakdown script, VERIFICATION.md); gate output in reports/ethics_gate.txt.
+- **Next:** Honest run section (plausibility audit, break attempt, "what the machine could not know").
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)

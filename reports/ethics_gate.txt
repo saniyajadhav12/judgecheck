@@ -5,7 +5,7 @@
   PASS    no 'GEMINI_API_KEY=[A-Za-z0-9]' in any commit
   PASS    no .env, key or credential files tracked
   PASS    .env files are gitignored
-  REVIEW  untracked (check none is private): reports/ethics_gate.txt
+  PASS    no untracked files outside .gitignore
   PASS    no credential fields in the Claude logs
 == Honesty ==
   PASS    results/results_table.md regenerates byte-identically
