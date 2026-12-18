@@ -28,17 +28,21 @@ Subcommands:
 
 --backend claude calls `claude -p` (Amendment 10); it refuses to start if
 ANTHROPIC_API_KEY is set. The default backend is gemini.
+
+run, dry-run, analyze and compare each append one entry to RUN_LOG.md (or the file
+named by JUDGECHECK_RUN_LOG), also when they fail (CLAUDE.md §8; see runlog.py).
 """
 
 import argparse
 import hashlib
 import json
 import platform
+import shlex
 import sys
 from collections import Counter
 from pathlib import Path
 
-from judgecheck import analysis, bugs, claude_cli, data, judge, semantic, transforms
+from judgecheck import analysis, bugs, claude_cli, data, judge, runlog, semantic, transforms
 
 STUB_SUBCOMMANDS: tuple[str, ...] = ()
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
@@ -85,22 +89,51 @@ def _claude_model(model: str | None) -> str:
     return model
 
 
+def _record(args: argparse.Namespace, **fields) -> None:
+    """Hand a field (result, outputs) to the RUN_LOG.md entry written by main()."""
+    info = getattr(args, "runlog", None)
+    if isinstance(info, dict):
+        info.update(fields)
+
+
+def _status_counts(valid: int, malformed: int, api_error: int, completed: int, incomplete: int) -> str:
+    return (f"valid {valid}, malformed {malformed}, api_error {api_error}, "
+            f"completed {completed}, incomplete {incomplete}")
+
+
+def _analyze_paths(args: argparse.Namespace) -> tuple[Path, Path, Path, Path | None]:
+    """(raw log, analysis.json, results table, coding sheet or None for claude), defaults applied."""
+    if args.backend == "claude":
+        return args.raw or CLAUDE_RAW_LOG, args.out or CLAUDE_ANALYSIS_OUT, args.table or CLAUDE_TABLE_OUT, None
+    return (args.raw or DEFAULT_RAW_LOG, args.out or DEFAULT_ANALYSIS_OUT, args.table or DEFAULT_TABLE_OUT,
+            args.coding or DEFAULT_CODING_OUT)
+
+
+def _record_analysis_totals(args: argparse.Namespace, a: dict) -> None:
+    """Call-status totals only: no verdicts, flip rates or effects."""
+    t = a["call_status"]["totals"]
+    invalid = t["invalid_malformed"] + t["invalid_api_error"] + t["missing"]
+    _record(args, result=f"planned {t['planned_calls']}, valid {t['valid']}, invalid {invalid} "
+                         f"(malformed {t['invalid_malformed']}, api_error {t['invalid_api_error']}, "
+                         f"missing {t['missing']})")
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
     """Reads files only. Prints file paths, not results (Amendment 9: manual coding comes first)."""
     if args.backend == "claude":
         return _analyze_claude(args)
-    args.raw = args.raw or DEFAULT_RAW_LOG
-    args.out, args.table = args.out or DEFAULT_ANALYSIS_OUT, args.table or DEFAULT_TABLE_OUT
-    args.coding = args.coding or DEFAULT_CODING_OUT
-    if args.raw.resolve() == DEFAULT_DRY_RUN_LOG.resolve():
+    raw, out, table, coding = _analyze_paths(args)
+    if raw.resolve() == DEFAULT_DRY_RUN_LOG.resolve():
         raise SystemExit("refusing to analyse the dry-run log (excluded from all analysis)")
-    a = analysis.run(args.raw, args.plan, args.variants, args.selection, args.out, args.table, args.coding)
+    a = analysis.run(raw, args.plan, args.variants, args.selection, out, table, coding)
     if a["manual_coding_sheet_written"]:
-        print(f"wrote {args.out}, {args.table} and {args.coding}")
+        print(f"wrote {out}, {table} and {coding}")
     else:
-        print(f"wrote {args.out} and {args.table}")
-        print(f"WARNING: {args.coding} already has manual codes; left untouched (not overwritten)",
+        print(f"wrote {out} and {table}")
+        print(f"WARNING: {coding} already has manual codes; left untouched (not overwritten)",
               file=sys.stderr)
+        _record(args, outputs=[out, table])
+    _record_analysis_totals(args, a)
     return 0
 
 
@@ -108,14 +141,14 @@ def _analyze_claude(args: argparse.Namespace) -> int:
     """Amendment 10: same analysis on the Claude log, outputs under results/claude/, no coding sheet."""
     if args.coding is not None:
         raise SystemExit("--coding is not used with --backend claude (manual coding is not repeated; Amendment 10)")
-    raw = args.raw or CLAUDE_RAW_LOG
-    out, table = args.out or CLAUDE_ANALYSIS_OUT, args.table or CLAUDE_TABLE_OUT
+    raw, out, table, _ = _analyze_paths(args)
     if any(_same(raw, d) for d in (DEFAULT_DRY_RUN_LOG, CLAUDE_DRY_RUN_LOG)):
         raise SystemExit("refusing to analyse a dry-run log (excluded from all analysis)")
     _refuse_gemini_paths(out, table)
     label = analysis.models_in_log(analysis.read_jsonl(raw)) or f"model unknown ({raw})"
-    analysis.run(raw, args.plan, args.variants, args.selection, out, table, None, model_label=label)
+    a = analysis.run(raw, args.plan, args.variants, args.selection, out, table, None, model_label=label)
     print(f"wrote {out} and {table}")
+    _record_analysis_totals(args, a)
     return 0
 
 
@@ -124,6 +157,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     _refuse_gemini_paths(args.out)
     analysis.run_cross_model(args.gemini_raw, args.claude_raw, args.plan, args.variants, args.out)
     print(f"wrote {args.out}")
+    _record(args, result=f"wrote {args.out}")
     return 0
 
 
@@ -390,7 +424,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     if args.backend == "claude":
         model = _claude_model(args.model)
-        log_path = args.log or CLAUDE_RAW_LOG
+        log_path = _run_log_path(args)
         _refuse_gemini_paths(log_path)
         if _same(log_path, CLAUDE_DRY_RUN_LOG):
             raise ValueError("the pilot run must never write to the dry-run log")
@@ -401,22 +435,38 @@ def cmd_run(args: argparse.Namespace) -> int:
             raise SystemExit("--model is required with --backend gemini")
         model = args.model
         key = judge.load_api_key(args.env)
-        client, log = judge.make_client(key), judge.JsonlLog(args.log or DEFAULT_RAW_LOG, secrets=(key,))
+        client, log = judge.make_client(key), judge.JsonlLog(_run_log_path(args), secrets=(key,))
     summary = judge.run_plan(client, model, plan["calls"], log, judge.Pacer(), passes=args.passes)
     print(json.dumps(summary, indent=2))
+    passes = summary["passes"]
+    # valid / malformed: calls that reached that final status in this invocation (summed over passes);
+    # api_error: calls still api_error after the last pass; completed / incomplete: the whole plan.
+    _record(args, result=_status_counts(
+        sum(p["counts"].get(judge.STATUS_VALID, 0) for p in passes),
+        sum(p["counts"].get(judge.STATUS_MALFORMED, 0) for p in passes),
+        passes[-1]["counts"].get(judge.STATUS_API_ERROR, 0) if passes else 0,
+        summary["completed"], summary["incomplete"]))
     return 0
+
+
+def _run_log_path(args: argparse.Namespace) -> Path:
+    return Path(args.log or (CLAUDE_RAW_LOG if args.backend == "claude" else DEFAULT_RAW_LOG))
+
+
+def _dry_run_log_path(args: argparse.Namespace) -> Path:
+    return Path(args.log or (CLAUDE_DRY_RUN_LOG if args.backend == "claude" else DEFAULT_DRY_RUN_LOG))
 
 
 def cmd_dry_run(args: argparse.Namespace) -> int:
     if args.backend == "claude":
         model = _claude_model(args.model)
-        log_path = Path(args.log or CLAUDE_DRY_RUN_LOG).resolve()
+        log_path = _dry_run_log_path(args).resolve()
         _refuse_gemini_paths(log_path)
     else:
         if args.model is None:
             raise SystemExit("--model is required with --backend gemini")
         model = args.model
-        log_path = Path(args.log or DEFAULT_DRY_RUN_LOG).resolve()
+        log_path = _dry_run_log_path(args).resolve()
     if any(log_path == p.resolve() for p in (DEFAULT_RAW_LOG, CLAUDE_RAW_LOG)):
         raise ValueError("the dry run must never write to a pilot raw_calls.jsonl")
     order = json.loads(Path(args.order).read_text(encoding="utf-8"))["order"]
@@ -433,12 +483,14 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
         key = judge.load_api_key(args.env)
         client, log = judge.make_client(key), judge.JsonlLog(log_path, secrets=(key,))
     pacer = judge.Pacer()
+    statuses = []
     for task_id in DRY_RUN_IDS:
         problem = by_id[task_id]
         spec = judge.CallSpec(f"dry-run/{task_id}/correct/original#run1", f"dry-run/{task_id}/correct/original", 1,
                               semantic.build_program(problem, problem["canonical_solution"]))
         # Amendment 7: one call each, so no malformed retry and no API-error retry here.
         result = judge.judge(client, model, spec, log, pacer, max_answer_attempts=1, max_api_attempts=1)
+        statuses.append(result["status"])
         attempt = [r for r in judge.read_jsonl(log_path)
                    if r.get("record") == "attempt" and r["call_id"] == spec.call_id][-1]
         print(f"== {task_id}: status={result['status']} model_version={result['model_version']}")
@@ -447,6 +499,10 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
         if attempt["error"]:
             print(f"   error: {attempt['error']}")
     print(f"Logged to {log_path}")
+    completed = sum(s in judge.COMPLETED_STATUSES for s in statuses)
+    _record(args, result=_status_counts(statuses.count(judge.STATUS_VALID), statuses.count(judge.STATUS_MALFORMED),
+                                        statuses.count(judge.STATUS_API_ERROR), completed,
+                                        len(DRY_RUN_IDS) - completed))
     return 0
 
 
@@ -536,8 +592,99 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# --- RUN_LOG.md (CLAUDE.md §8) -------------------------------------------------------------------
+
+RUN_LOG_COMMANDS = frozenset({"run", "dry-run", "analyze", "compare"})
+
+
+def _models_since(path: Path, offset: int) -> str | None:
+    """Model names reported in the call results appended to a JSONL log after byte `offset`."""
+    try:
+        with Path(path).open("rb") as fh:
+            fh.seek(offset)
+            lines = fh.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    records = []
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(r, dict):
+            records.append(r)
+    return analysis.models_in_log(records)
+
+
+def _models_in_file(path: Path) -> str | None:
+    try:
+        return analysis.models_in_log(analysis.read_jsonl(path))
+    except Exception:  # noqa: BLE001 - a missing or unreadable log gives "n/a"; logging never masks the command
+        return None
+
+
+def _log_size(path: Path) -> int:
+    try:
+        return Path(path).stat().st_size
+    except OSError:
+        return 0
+
+
+def _model_log(args: argparse.Namespace) -> Path | None:
+    """The JSONL log a run or dry-run appends to (its model names are read from the new records)."""
+    if args.command == "run":
+        return _run_log_path(args)
+    if args.command == "dry-run":
+        return _dry_run_log_path(args)
+    return None
+
+
+def _runlog_fields(args: argparse.Namespace, offset: int) -> tuple[str, str, list, list]:
+    """(backend, model, inputs, outputs) for the entry; model: name reported in the log, else requested, else n/a."""
+    if args.command in ("run", "dry-run"):
+        log = _model_log(args)
+        requested = args.model or (claude_cli.ALLOWED_MODEL if args.backend == "claude" else None)
+        model = _models_since(log, offset) or requested or "n/a"
+        inputs = [args.plan] if args.command == "run" else [args.data, args.order, args.selection]
+        return args.backend, model, inputs, [log]
+    if args.command == "analyze":
+        raw, out, table, coding = _analyze_paths(args)
+        outputs = [out, table] + ([coding] if coding is not None else [])
+        return args.backend, _models_in_file(raw) or "n/a", [raw, args.plan, args.variants, args.selection], outputs
+    # compare
+    model = f"{_models_in_file(args.gemini_raw) or 'n/a'} + {_models_in_file(args.claude_raw) or 'n/a'}"
+    return "gemini+claude", model, [args.gemini_raw, args.claude_raw, args.plan, args.variants], [args.out]
+
+
+def _append_run_log(args: argparse.Namespace, command: str, offset: int, result: str) -> None:
+    backend, model, inputs, outputs = _runlog_fields(args, offset)
+    outputs = args.runlog.get("outputs", outputs)
+    path = runlog.log_path()
+    runlog.append_entry(runlog.format_entry(runlog.utc_timestamp(), command, runlog.git_commit(exclude=path),
+                                            backend, model, inputs, outputs, result), path)
+
+
+def _run_logged(args: argparse.Namespace, argv: list[str]) -> int:
+    """Run a command and append its RUN_LOG.md entry, also on failure (then re-raise)."""
+    command = "python -m judgecheck " + shlex.join(argv)
+    log = _model_log(args)
+    offset = _log_size(log) if log is not None else 0
+    args.runlog = {}
+    try:
+        code = args.func(args)
+    except BaseException as exc:
+        _append_run_log(args, command, offset, runlog.failure_result(exc))
+        raise
+    result = args.runlog.get("result", "ok") if code == 0 else f"FAILED: exit code {code}"
+    _append_run_log(args, command, offset, result)
+    return code
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    if hasattr(args, "func"):
-        return args.func(args)
-    raise NotImplementedError(f"subcommand '{args.command}' is not implemented yet")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = build_parser().parse_args(argv)  # argparse errors exit here, before any entry (not logged)
+    if not hasattr(args, "func"):
+        raise NotImplementedError(f"subcommand '{args.command}' is not implemented yet")
+    if args.command in RUN_LOG_COMMANDS:
+        return _run_logged(args, argv)
+    return args.func(args)

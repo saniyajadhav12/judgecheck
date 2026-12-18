@@ -349,6 +349,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Tested at commit 02cc99d.
 - **Next:** RUN_LOG.md, CLAUDE.md nine sections and the human card.
 
+## 2026-12-18 · 03:34 PM — CLAUDE.md nine sections, human card, automatic RUN_LOG.md
+- **Attempts:** Restructured CLAUDE.md into the nine required sections (keeping all my standing rules; updated two for claude -p) and wrote the human card (docs/judgecheck.card.md) with six failure modes. Claude Code added automatic RUN_LOG.md entries for run, dry-run, analyze and compare (judgecheck/runlog.py), including failures.
+- **Friction and response:** My first paste of CLAUDE.md broke because its inner code fence ended Claude's chat code block; redone with an indented template. I also once pasted the Claude Code prompt into zsh by mistake; `git status` confirmed nothing changed. Claude Code raised four decisions (what counts as dirty, non-zero exit codes, compare's backend field, argparse errors); I approved its defaults.
+- **Human and AI contributions:** Claude (chat) drafted CLAUDE.md and the card from my results; the failure modes use my own pilot findings (contract violations, keyword false positive, shared edge cases). Claude Code verified all six historical commit hashes against git log before writing the reconstructed section, and proved by running the HEAD code that the one analysis.json difference (manual_coding_sheet_written) comes from the data, not its change.
+- **Learning and uncertainty:** 216 tests pass (188 + 28), and the suite never touches the real RUN_LOG.md. The reconstructed RUN_LOG section states that commands and results of earlier runs were not recorded at the time. From now on, rerunning analyze or compare appends to RUN_LOG.md, so `git status` will show it modified after a rerun.
+- **Traceable process:** All in this commit.
+- **Next:** Verified-data attestation and ethics gate.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
