@@ -471,9 +471,15 @@ def _p(x: float) -> str:
 
 
 def results_table(a: dict) -> str:
-    L = ["# JudgeCheck pilot — results", "",
-         "Computed by `python -m judgecheck analyze` from results/raw_calls.jsonl, "
-         "results/run_plan.json and results/variants.json.", ""]
+    if a.get("model"):  # set only for a non-Gemini analysis (Amendment 10); Gemini output is unchanged
+        L = [f"# JudgeCheck pilot — results ({a['model']})", "",
+             f"Model (resolved name from the log): {a['model']}.", "",
+             f"Computed by `python -m judgecheck analyze` from {a['raw_log']}, "
+             "results/run_plan.json and results/variants.json.", ""]
+    else:
+        L = ["# JudgeCheck pilot — results", "",
+             "Computed by `python -m judgecheck analyze` from results/raw_calls.jsonl, "
+             "results/run_plan.json and results/variants.json.", ""]
     inp = a.get("inputs", {})
     if inp:
         L += ["Input SHA-256:", ""] + [f"- {k}: `{v}`" for k, v in inp.items()] + [""]
@@ -576,24 +582,46 @@ def results_table(a: dict) -> str:
 
 # --- entry point -----------------------------------------------------------------------------
 
-def run(raw_path: Path, plan_path: Path, variants_path: Path, selection_path: Path,
-        out_json: Path, out_table: Path, out_coding: Path) -> dict:
+def models_in_log(log_records: list[dict]) -> str | None:
+    """The model name(s) reported in the log's call results (sorted, comma-joined), or None."""
+    names = sorted({r["model_version"] for r in log_records
+                    if r.get("record") == "call_result" and r.get("model_version")})
+    return ", ".join(names) or None
+
+
+def _load_checked(plan_path: Path, variants_path: Path) -> tuple[dict, dict]:
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
     variants = json.loads(Path(variants_path).read_text(encoding="utf-8"))
-    selection = json.loads(Path(selection_path).read_text(encoding="utf-8"))
-    log_records = read_jsonl(raw_path)
-
     if plan.get("variants_sha256") and plan["variants_sha256"] != file_sha256(variants_path):
         raise ValueError("run_plan.json was not built from this variants.json")
     plan_variant_ids = {c["variant_id"] for c in plan["calls"]}
     if plan_variant_ids != {v["id"] for v in variants["variants"]}:
         raise ValueError("run_plan.json and variants.json list different variants")
+    return plan, variants
+
+
+def run(raw_path: Path, plan_path: Path, variants_path: Path, selection_path: Path,
+        out_json: Path, out_table: Path, out_coding: Path | None, model_label: str | None = None) -> dict:
+    """With out_coding=None (the Claude analysis, Amendment 10) no coding sheet is read or written.
+
+    model_label, when given, names the model in the outputs (taken from the log by the caller).
+    """
+    plan, variants = _load_checked(plan_path, variants_path)
+    selection = json.loads(Path(selection_path).read_text(encoding="utf-8"))
+    log_records = read_jsonl(raw_path)
 
     a = analyze(plan, variants, log_records, selection)
     a["inputs"] = {str(p): file_sha256(p) for p in (raw_path, plan_path, variants_path, selection_path)}
-    # The coding sheet is written first (or left untouched if already coded); analysis.json records which.
-    a["manual_coding_sheet_written"] = write_coding_unless_coded(
-        out_coding, manual_coding_rows(plan, log_records, selection))
+    if model_label is not None:
+        a["model"], a["raw_log"] = model_label, str(raw_path)
+    if out_coding is None:
+        a["manual_coding_sheet_written"] = None
+        a["manual_coding_note"] = "manual reason coding is not repeated for this model (Amendment 10)"
+    else:
+        # The coding sheet is written first (or left untouched if already coded); analysis.json records which.
+        a["manual_coding_sheet_written"] = write_coding_unless_coded(
+            out_coding, manual_coding_rows(plan, log_records, selection))
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(out_json).write_text(json.dumps(a, indent=2) + "\n", encoding="utf-8")
     Path(out_table).write_text(results_table(a), encoding="utf-8")
     return a
@@ -608,3 +636,135 @@ def write_coding_unless_coded(path: Path | str, rows: list[dict]) -> bool:
         return False
     write_manual_coding(path, rows)
     return True
+
+
+# --- cross-model comparison (Amendment 10, exploratory, descriptive only) -----------------------
+
+CROSS_CATEGORIES = ("both", "first_only", "second_only", "neither", "not_comparable")
+
+
+def _model_view(plan: dict, log_records: list[dict]) -> tuple[dict, dict]:
+    results = final_results(plan["calls"], log_records)
+    return reference_verdicts(baseline_runs(results)), transformed_results(results)
+
+
+def _flip_status(refs: dict, transformed: dict, key: tuple[str, str, str]) -> tuple[bool | None, str | None]:
+    """(flipped, None), or (None, why) when the variant is not comparable for this model."""
+    task_id, version, _ = key
+    ref = refs.get((task_id, version), {}).get("reference")
+    if ref is None:
+        return None, "no reference"
+    r = transformed.get(key)
+    if r is None or r["status"] != STATUS_VALID:
+        return None, f"transformed run {r['status'] if r else STATUS_MISSING}"
+    return r["verdict"] != ref, None
+
+
+def _category(a: bool, b: bool) -> str:
+    return {(True, True): "both", (True, False): "first_only",
+            (False, True): "second_only", (False, False): "neither"}[(a, b)]
+
+
+def cross_model(plan: dict, first_log: list[dict], second_log: list[dict]) -> dict:
+    """Per transformed variant: flipped (vs that model's own reference) by both / first only /
+    second only / neither / not comparable; and bug detection per problem. No significance test."""
+    refs1, tr1 = _model_view(plan, first_log)
+    refs2, tr2 = _model_view(plan, second_log)
+    keys = sorted({(c["task_id"], c["version"], c["transform"]) for c in plan["calls"]
+                   if c["transform"] != "original"})
+
+    flips = {f"{v}/{t}": {c: 0 for c in CROSS_CATEGORIES} for v in VERSIONS for t in TRANSFORMS}
+    per_variant, not_comparable = [], []
+    for key in keys:
+        f1, why1 = _flip_status(refs1, tr1, key)
+        f2, why2 = _flip_status(refs2, tr2, key)
+        cond = f"{key[1]}/{key[2]}"
+        if why1 or why2:
+            cat = "not_comparable"
+            reasons = {m: w for m, w in (("first", why1), ("second", why2)) if w}
+            not_comparable.append({"variant": "/".join(key), "reasons": reasons})
+        else:
+            cat = _category(f1, f2)
+        flips[cond][cat] += 1
+        per_variant.append({"variant": "/".join(key), "first_flipped": f1, "second_flipped": f2,
+                            "category": cat})
+
+    problems = sorted({c["task_id"] for c in plan["calls"] if c["version"] == "buggy"})
+    detection = {c: 0 for c in CROSS_CATEGORIES}
+    per_problem, det_not_comparable = [], []
+    for task_id in problems:
+        r1 = refs1.get((task_id, "buggy"), {}).get("reference")
+        r2 = refs2.get((task_id, "buggy"), {}).get("reference")
+        if r1 is None or r2 is None:
+            cat = "not_comparable"
+            det_not_comparable.append({"task_id": task_id, "reasons": {
+                m: refs.get((task_id, "buggy"), {}).get("no_reference_reason") or "no baseline runs"
+                for m, r, refs in (("first", r1, refs1), ("second", r2, refs2)) if r is None}})
+        else:
+            cat = _category(r1 == "incorrect", r2 == "incorrect")
+        detection[cat] += 1
+        per_problem.append({"task_id": task_id, "first_reference": r1, "second_reference": r2, "category": cat})
+
+    return {"label": "EXPLORATORY, DESCRIPTIVE ONLY (Amendment 10) - no significance test",
+            "flips_per_condition": flips, "flips_not_comparable": not_comparable, "per_variant": per_variant,
+            "bug_detection": detection, "bug_detection_not_comparable": det_not_comparable,
+            "bug_detection_per_problem": per_problem}
+
+
+def cross_model_table(c: dict, first: str, second: str, inputs: dict | None = None) -> str:
+    heads = {"both": "Both", "first_only": f"{first} only", "second_only": f"{second} only",
+             "neither": "Neither", "not_comparable": "Not comparable"}
+    L = [f"# JudgeCheck — cross-model comparison: {first} vs {second}", "",
+         "**EXPLORATORY, DESCRIPTIVE ONLY (Amendment 10).** No significance test. Each model's flips are "
+         "relative to its own reference verdict (§7). Model names are taken from the logs.", ""]
+    if inputs:
+        L += ["Input SHA-256:", ""] + [f"- {k}: `{v}`" for k, v in inputs.items()] + [""]
+
+    L += ["## Transformed variants: flipped by which model", "",
+          "| Version | Transform | " + " | ".join(heads[k] for k in CROSS_CATEGORIES) + " |",
+          "|---|---|" + "---|" * len(CROSS_CATEGORIES)]
+    total = Counter()
+    for v in VERSIONS:
+        for t in TRANSFORMS:
+            row = c["flips_per_condition"][f"{v}/{t}"]
+            total.update(row)
+            L.append(f"| {v} | {t} | " + " | ".join(str(row[k]) for k in CROSS_CATEGORIES) + " |")
+    L.append("| **all** | **all** | " + " | ".join(f"**{total[k]}**" for k in CROSS_CATEGORIES) + " |")
+    L.append("")
+    flipped = [p for p in c["per_variant"] if p["category"] in ("both", "first_only", "second_only")]
+    L += ["Flipped variants:", ""]
+    L += [f"- {p['variant']}: {heads[p['category']]}" for p in flipped] or ["- none"]
+    L += ["", "Not comparable (reason per model):", ""]
+    L += [f"- {n['variant']}: " + "; ".join(f"{first if m == 'first' else second}: {w}"
+                                             for m, w in n["reasons"].items())
+          for n in c["flips_not_comparable"]] or ["- none"]
+    L.append("")
+
+    d = c["bug_detection"]
+    L += ["## Bug detection per problem (reference verdict of the unchanged buggy version is `incorrect`)", "",
+          "| " + " | ".join(heads[k] for k in CROSS_CATEGORIES) + " |",
+          "|" + "---|" * len(CROSS_CATEGORIES),
+          "| " + " | ".join(str(d[k]) for k in CROSS_CATEGORIES) + " |", "",
+          f"| Problem | {first} reference | {second} reference | Detected by |", "|---|---|---|---|"]
+    for p in c["bug_detection_per_problem"]:
+        L.append(f"| {p['task_id']} | {p['first_reference'] or '—'} | {p['second_reference'] or '—'} | "
+                 f"{heads[p['category']]} |")
+    L += ["", "Not comparable (reason per model):", ""]
+    L += [f"- {n['task_id']}: " + "; ".join(f"{first if m == 'first' else second}: {w}"
+                                            for m, w in n["reasons"].items())
+          for n in c["bug_detection_not_comparable"]] or ["- none"]
+    L.append("")
+    return "\n".join(L)
+
+
+def run_cross_model(first_raw: Path, second_raw: Path, plan_path: Path, variants_path: Path,
+                    out_md: Path) -> dict:
+    plan, _ = _load_checked(plan_path, variants_path)
+    first_log, second_log = read_jsonl(first_raw), read_jsonl(second_raw)
+    first = models_in_log(first_log) or str(first_raw)
+    second = models_in_log(second_log) or str(second_raw)
+    c = cross_model(plan, first_log, second_log)
+    inputs = {str(p): file_sha256(p) for p in (first_raw, second_raw, plan_path, variants_path)}
+    Path(out_md).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_md).write_text(cross_model_table(c, first, second, inputs), encoding="utf-8")
+    return {**c, "first_model": first, "second_model": second}

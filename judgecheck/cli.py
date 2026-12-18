@@ -12,14 +12,22 @@ Subcommands:
            structural check and §5 verification, write results/variants.json
 - models:  list available Gemini model names containing "flash-lite" (1 API call)
 - plan:    build the 320 shuffled pilot calls, write results/run_plan.json
-- run:     judge the plan with Gemini, appending to results/raw_calls.jsonl
+- run:     judge the plan, appending to results/raw_calls.jsonl (Gemini) or,
+           with --backend claude, results/claude/raw_calls.jsonl
            (resumable; requires --i-confirm-pilot)
-- dry-run: the 2 Amendment 7 dry-run calls, logged only to
-           results/dry_run_calls.jsonl
+- dry-run: the 2 dry-run calls (HumanEval/53, /55), logged only to
+           results/dry_run_calls.jsonl or results/claude/dry_run_calls.jsonl
 - analyze: compute the pre-registered analysis (§7–§9) and the Amendment 9
            exploratory analyses; write results/analysis.json,
-           results/results_table.md and results/manual_reason_coding.csv
+           results/results_table.md and results/manual_reason_coding.csv,
+           or with --backend claude results/claude/analysis.json and
+           results/claude/results_table.md (no coding sheet; Amendment 10)
            (reads files only; no API calls)
+- compare: the Amendment 10 cross-model comparison (Gemini vs Claude),
+           written to results/claude/cross_model.md (reads files only)
+
+--backend claude calls `claude -p` (Amendment 10); it refuses to start if
+ANTHROPIC_API_KEY is set. The default backend is gemini.
 """
 
 import argparse
@@ -30,7 +38,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from judgecheck import analysis, bugs, data, judge, semantic, transforms
+from judgecheck import analysis, bugs, claude_cli, data, judge, semantic, transforms
 
 STUB_SUBCOMMANDS: tuple[str, ...] = ()
 DEFAULT_ORDER_OUT = Path("results/selection_order.json")
@@ -46,9 +54,44 @@ DEFAULT_ANALYSIS_OUT = Path("results/analysis.json")
 DEFAULT_TABLE_OUT = Path("results/results_table.md")
 DEFAULT_CODING_OUT = Path("results/manual_reason_coding.csv")
 
+BACKENDS = ("gemini", "claude")
+CLAUDE_DIR = Path("results/claude")
+CLAUDE_RAW_LOG = CLAUDE_DIR / "raw_calls.jsonl"
+CLAUDE_DRY_RUN_LOG = CLAUDE_DIR / "dry_run_calls.jsonl"
+CLAUDE_ANALYSIS_OUT = CLAUDE_DIR / "analysis.json"
+CLAUDE_TABLE_OUT = CLAUDE_DIR / "results_table.md"
+CLAUDE_CROSS_MODEL_OUT = CLAUDE_DIR / "cross_model.md"
+# Gemini files a Claude command must never write to.
+GEMINI_PROTECTED = (DEFAULT_RAW_LOG, DEFAULT_DRY_RUN_LOG, DEFAULT_ANALYSIS_OUT, DEFAULT_TABLE_OUT,
+                    DEFAULT_CODING_OUT)
+
+
+def _same(a: Path, b: Path) -> bool:
+    return Path(a).resolve() == Path(b).resolve()
+
+
+def _refuse_gemini_paths(*paths: Path) -> None:
+    for p in paths:
+        if any(_same(p, g) for g in GEMINI_PROTECTED):
+            raise ValueError(f"a --backend claude command must not write to the Gemini file {p}")
+
+
+def _claude_model(model: str | None) -> str:
+    """Amendment 10: --model sonnet; default to it and refuse any other value."""
+    if model is None:
+        return claude_cli.ALLOWED_MODEL
+    if model != claude_cli.ALLOWED_MODEL:
+        raise SystemExit(f"--backend claude requires --model {claude_cli.ALLOWED_MODEL} (Amendment 10); got {model!r}")
+    return model
+
 
 def cmd_analyze(args: argparse.Namespace) -> int:
     """Reads files only. Prints file paths, not results (Amendment 9: manual coding comes first)."""
+    if args.backend == "claude":
+        return _analyze_claude(args)
+    args.raw = args.raw or DEFAULT_RAW_LOG
+    args.out, args.table = args.out or DEFAULT_ANALYSIS_OUT, args.table or DEFAULT_TABLE_OUT
+    args.coding = args.coding or DEFAULT_CODING_OUT
     if args.raw.resolve() == DEFAULT_DRY_RUN_LOG.resolve():
         raise SystemExit("refusing to analyse the dry-run log (excluded from all analysis)")
     a = analysis.run(args.raw, args.plan, args.variants, args.selection, args.out, args.table, args.coding)
@@ -58,6 +101,29 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         print(f"wrote {args.out} and {args.table}")
         print(f"WARNING: {args.coding} already has manual codes; left untouched (not overwritten)",
               file=sys.stderr)
+    return 0
+
+
+def _analyze_claude(args: argparse.Namespace) -> int:
+    """Amendment 10: same analysis on the Claude log, outputs under results/claude/, no coding sheet."""
+    if args.coding is not None:
+        raise SystemExit("--coding is not used with --backend claude (manual coding is not repeated; Amendment 10)")
+    raw = args.raw or CLAUDE_RAW_LOG
+    out, table = args.out or CLAUDE_ANALYSIS_OUT, args.table or CLAUDE_TABLE_OUT
+    if any(_same(raw, d) for d in (DEFAULT_DRY_RUN_LOG, CLAUDE_DRY_RUN_LOG)):
+        raise SystemExit("refusing to analyse a dry-run log (excluded from all analysis)")
+    _refuse_gemini_paths(out, table)
+    label = analysis.models_in_log(analysis.read_jsonl(raw)) or f"model unknown ({raw})"
+    analysis.run(raw, args.plan, args.variants, args.selection, out, table, None, model_label=label)
+    print(f"wrote {out} and {table}")
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    """Amendment 10 cross-model comparison. Reads files only; prints the output path, not results."""
+    _refuse_gemini_paths(args.out)
+    analysis.run_cross_model(args.gemini_raw, args.claude_raw, args.plan, args.variants, args.out)
+    print(f"wrote {args.out}")
     return 0
 
 
@@ -322,18 +388,37 @@ def cmd_run(args: argparse.Namespace) -> int:
         print("Refusing to start pilot calls without --i-confirm-pilot.")
         return 2
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-    key = judge.load_api_key(args.env)
-    log = judge.JsonlLog(args.log, secrets=(key,))
-    summary = judge.run_plan(judge.make_client(key), args.model, plan["calls"], log, judge.Pacer(),
-                             passes=args.passes)
+    if args.backend == "claude":
+        model = _claude_model(args.model)
+        log_path = args.log or CLAUDE_RAW_LOG
+        _refuse_gemini_paths(log_path)
+        if _same(log_path, CLAUDE_DRY_RUN_LOG):
+            raise ValueError("the pilot run must never write to the dry-run log")
+        claude_cli.refuse_if_api_key()
+        client, log = claude_cli.ClaudeCliClient(), judge.JsonlLog(log_path)
+    else:
+        if args.model is None:
+            raise SystemExit("--model is required with --backend gemini")
+        model = args.model
+        key = judge.load_api_key(args.env)
+        client, log = judge.make_client(key), judge.JsonlLog(args.log or DEFAULT_RAW_LOG, secrets=(key,))
+    summary = judge.run_plan(client, model, plan["calls"], log, judge.Pacer(), passes=args.passes)
     print(json.dumps(summary, indent=2))
     return 0
 
 
 def cmd_dry_run(args: argparse.Namespace) -> int:
-    log_path = Path(args.log).resolve()
-    if log_path == DEFAULT_RAW_LOG.resolve():
-        raise ValueError("the dry run must never write to results/raw_calls.jsonl")
+    if args.backend == "claude":
+        model = _claude_model(args.model)
+        log_path = Path(args.log or CLAUDE_DRY_RUN_LOG).resolve()
+        _refuse_gemini_paths(log_path)
+    else:
+        if args.model is None:
+            raise SystemExit("--model is required with --backend gemini")
+        model = args.model
+        log_path = Path(args.log or DEFAULT_DRY_RUN_LOG).resolve()
+    if any(log_path == p.resolve() for p in (DEFAULT_RAW_LOG, CLAUDE_RAW_LOG)):
+        raise ValueError("the dry run must never write to a pilot raw_calls.jsonl")
     order = json.loads(Path(args.order).read_text(encoding="utf-8"))["order"]
     selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
     last = selection["positions_examined"]
@@ -341,16 +426,19 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
         raise ValueError("dry-run problems are not the next two in the selection order after the 20")
     by_id = {r["task_id"]: r for r in data.load_humaneval(args.data)}
 
-    key = judge.load_api_key(args.env)
-    client = judge.make_client(key)
-    log = judge.JsonlLog(log_path, secrets=(key,))
+    if args.backend == "claude":
+        claude_cli.refuse_if_api_key()
+        client, log = claude_cli.ClaudeCliClient(), judge.JsonlLog(log_path)
+    else:
+        key = judge.load_api_key(args.env)
+        client, log = judge.make_client(key), judge.JsonlLog(log_path, secrets=(key,))
     pacer = judge.Pacer()
     for task_id in DRY_RUN_IDS:
         problem = by_id[task_id]
         spec = judge.CallSpec(f"dry-run/{task_id}/correct/original#run1", f"dry-run/{task_id}/correct/original", 1,
                               semantic.build_program(problem, problem["canonical_solution"]))
         # Amendment 7: one call each, so no malformed retry and no API-error retry here.
-        result = judge.judge(client, args.model, spec, log, pacer, max_answer_attempts=1, max_api_attempts=1)
+        result = judge.judge(client, model, spec, log, pacer, max_answer_attempts=1, max_api_attempts=1)
         attempt = [r for r in judge.read_jsonl(log_path)
                    if r.get("record") == "attempt" and r["call_id"] == spec.call_id][-1]
         print(f"== {task_id}: status={result['status']} model_version={result['model_version']}")
@@ -358,7 +446,7 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
         print(f"   parse: {attempt['parse']}")
         if attempt["error"]:
             print(f"   error: {attempt['error']}")
-    print(f"Logged to {args.log}")
+    print(f"Logged to {log_path}")
     return 0
 
 
@@ -402,33 +490,46 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--out", type=Path, default=DEFAULT_PLAN_OUT)
     p_plan.set_defaults(func=cmd_plan)
 
-    p_run = sub.add_parser("run", help="run the pilot plan (Gemini API calls)")
-    p_run.add_argument("--model", required=True)
+    p_run = sub.add_parser("run", help="run the pilot plan (Gemini API or claude -p calls)")
+    p_run.add_argument("--backend", choices=BACKENDS, default="gemini")
+    p_run.add_argument("--model", default=None, help="required for gemini; claude: sonnet (the default)")
     p_run.add_argument("--plan", type=Path, default=DEFAULT_PLAN_OUT)
-    p_run.add_argument("--log", type=Path, default=DEFAULT_RAW_LOG)
+    p_run.add_argument("--log", type=Path, default=None,
+                       help=f"default {DEFAULT_RAW_LOG} (gemini) or {CLAUDE_RAW_LOG} (claude)")
     p_run.add_argument("--passes", type=int, default=2)
     p_run.add_argument("--env", type=Path, default=Path(".env"))
     p_run.add_argument("--i-confirm-pilot", action="store_true")
     p_run.set_defaults(func=cmd_run)
 
-    p_dry = sub.add_parser("dry-run", help="the 2 Amendment 7 dry-run calls")
-    p_dry.add_argument("--model", required=True)
+    p_dry = sub.add_parser("dry-run", help="the 2 dry-run calls (HumanEval/53, /55)")
+    p_dry.add_argument("--backend", choices=BACKENDS, default="gemini")
+    p_dry.add_argument("--model", default=None, help="required for gemini; claude: sonnet (the default)")
     p_dry.add_argument("--data", type=Path, default=data.DEFAULT_DATA_PATH)
     p_dry.add_argument("--order", type=Path, default=DEFAULT_ORDER_OUT)
     p_dry.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
-    p_dry.add_argument("--log", type=Path, default=DEFAULT_DRY_RUN_LOG)
+    p_dry.add_argument("--log", type=Path, default=None,
+                       help=f"default {DEFAULT_DRY_RUN_LOG} (gemini) or {CLAUDE_DRY_RUN_LOG} (claude)")
     p_dry.add_argument("--env", type=Path, default=Path(".env"))
     p_dry.set_defaults(func=cmd_dry_run)
 
     p_an = sub.add_parser("analyze", help="compute the pre-registered analysis from the raw log")
-    p_an.add_argument("--raw", type=Path, default=DEFAULT_RAW_LOG)
+    p_an.add_argument("--backend", choices=BACKENDS, default="gemini")
+    p_an.add_argument("--raw", type=Path, default=None)
     p_an.add_argument("--plan", type=Path, default=DEFAULT_PLAN_OUT)
     p_an.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS_OUT)
     p_an.add_argument("--selection", type=Path, default=DEFAULT_SELECTION_OUT)
-    p_an.add_argument("--out", type=Path, default=DEFAULT_ANALYSIS_OUT)
-    p_an.add_argument("--table", type=Path, default=DEFAULT_TABLE_OUT)
-    p_an.add_argument("--coding", type=Path, default=DEFAULT_CODING_OUT)
+    p_an.add_argument("--out", type=Path, default=None)
+    p_an.add_argument("--table", type=Path, default=None)
+    p_an.add_argument("--coding", type=Path, default=None, help="gemini only")
     p_an.set_defaults(func=cmd_analyze)
+
+    p_cmp = sub.add_parser("compare", help="Amendment 10 cross-model comparison (reads files only)")
+    p_cmp.add_argument("--gemini-raw", type=Path, default=DEFAULT_RAW_LOG)
+    p_cmp.add_argument("--claude-raw", type=Path, default=CLAUDE_RAW_LOG)
+    p_cmp.add_argument("--plan", type=Path, default=DEFAULT_PLAN_OUT)
+    p_cmp.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS_OUT)
+    p_cmp.add_argument("--out", type=Path, default=CLAUDE_CROSS_MODEL_OUT)
+    p_cmp.set_defaults(func=cmd_compare)
 
     for name in STUB_SUBCOMMANDS:
         sub.add_parser(name)

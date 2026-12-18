@@ -16,6 +16,10 @@
   call_result record.
 
 GEMINI_API_KEY is read from .env only, and is never printed or logged.
+
+The Claude backend (Amendment 10, judgecheck/claude_cli.py) supplies a client
+with the same interface, so judge() and run_plan() serve both models; its
+attempt records carry an extra "cli" key with the CLI metadata.
 """
 
 import json
@@ -137,6 +141,10 @@ def make_client(api_key: str):
 
 def classify_error(exc: BaseException) -> tuple[bool, str]:
     """(retryable, label) for an exception raised by generate_content."""
+    from judgecheck.claude_cli import ClaudeCliError  # local import: claude_cli imports this module
+
+    if isinstance(exc, ClaudeCliError):  # Amendment 10: usage_limit is non-retryable, the rest retryable
+        return exc.retryable, f"claude_{exc.kind}"
     from google.genai import errors
 
     if isinstance(exc, errors.APIError):
@@ -261,8 +269,8 @@ def judge(
                 response = client.models.generate_content(model=model, contents=contents, config=config)
             except Exception as exc:  # noqa: BLE001 - classified below, never swallowed silently
                 retryable, label = classify_error(exc)
-                log.append({**record, "response_id": None, "model_version": None, "raw_response": None,
-                            "parse": None, "error": f"{label}: {exc}", "retryable": retryable})
+                log.append(_with_cli({**record, "response_id": None, "model_version": None, "raw_response": None,
+                                      "parse": None, "error": f"{label}: {exc}", "retryable": retryable}, exc))
                 if not retryable:
                     return finish(STATUS_API_ERROR, error=label, non_retryable=True)
                 if api_attempt == max_api_attempts:
@@ -273,13 +281,24 @@ def judge(
             raw = _response_text(response)
             last_version = getattr(response, "model_version", None)
             parse = parse_verdict(raw)
-            log.append({**record, "response_id": getattr(response, "response_id", None),
-                        "model_version": last_version, "raw_response": raw, "parse": asdict(parse),
-                        "error": None})
+            log.append(_with_cli({**record, "response_id": getattr(response, "response_id", None),
+                                  "model_version": last_version, "raw_response": raw, "parse": asdict(parse),
+                                  "error": None}, response))
             break
         if parse.ok:
             return finish(STATUS_VALID, parse=parse)
     return finish(STATUS_MALFORMED, error=parse.malformed_reason)
+
+
+def _with_cli(record: dict, source) -> dict:
+    """Add the claude -p metadata (Amendment 10) as a "cli" key, only when the source carries it.
+
+    Gemini responses and errors have no cli_metadata, so Gemini attempt records are unchanged.
+    """
+    meta = getattr(source, "cli_metadata", None)
+    if meta is not None:
+        record["cli"] = meta
+    return record
 
 
 def _response_text(response) -> str | None:
