@@ -317,6 +317,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Amendment 10 committed in this commit, before any claude -p code or pilot call.
 - **Next:** Claude Code builds the claude -p backend with mocked tests; dry run; full run.
 
+## 2026-12-18 · 01:22 PM — claude -p backend built and dry run
+- **Attempts:** Claude Code built the claude -p backend (cd79efd): ClaudeCliClient with the exact Amendment 10 flags, an empty temporary folder per call, ANTHROPIC_API_KEY refusal, model fixed to sonnet, `--backend` on run / dry-run / analyze, and a `compare` command. Then ran `python -m judgecheck dry-run --backend claude` on HumanEval/53 and 55 (outside the 20, excluded from analysis).
+- **Friction and response:** Before building, Claude Code raised five open points (logging CLI metadata, a Claude dry run, detecting a usage limit, non-comparable variants, the --model value); I approved its suggestions after review. The usage-limit phrases are a guess, since no real limit message has been seen. Separately, while fixing Amendment 10's heading indentation I also dedented the Amendment 7–9 headings (252498e); `git diff -w` confirms the change is whitespace only. I also found results/manual_reason_coding.csv deleted on my disk (cause unknown) and restored it from git before any commit; the committed file was never affected.
+- **Human and AI contributions:** Claude (chat) reviewed the plan and added the requirement that no Claude output be labelled Gemini. Claude Code re-ran the Gemini analysis into a scratch folder: table and analysis.json identical to the committed files.
+- **Learning and uncertainty:** 188 tests pass (147 existing + 41 new, all mocked, no network). Dry run: both calls valid, verdict correct, model claude-sonnet-5-5. Still unknown: whether 320 calls fit the usage limit.
+- **Traceable process:** Backend in cd79efd; dry-run log results/claude/dry_run_calls.jsonl committed with this entry, before the pilot run.
+- **Next:** Run the 320-call Claude pilot.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
