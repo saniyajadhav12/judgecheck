@@ -309,6 +309,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Decision recorded before any claude -p code or call. The Gemini pilot stays as committed (dbe164c).
 - **Next:** Check the Claude CLI setup and flags, run a few manual claude -p calls on the dry-run problems, then write Amendment 10 before any pilot call.
 
+## 2026-12-18 · 01:05 PM — claude -p trial and Amendment 10
+- **Attempts:** Checked the Claude CLI (2.1.349, Northeastern login, ANTHROPIC_API_KEY not set). Ran 3 trial calls outside the pilot problems (HumanEval/53 correct, 53 with a hand-made x - y bug, 55 correct) from an empty folder with tools disabled.
+- **Friction and response:** My first trial script failed because 53 and 55 are not among the 20 selected problems (53 is #24 in the order). I built the trial programs from the HumanEval file instead, which also keeps trial calls off pilot problems. All 3 calls returned strict JSON with the expected verdicts in about 2–3 s each; the buggy one named the x - y bug.
+- **Human and AI contributions:** Claude chose the flags from `claude --help` on my machine and pointed out that ~760 input tokens per call shows the system prompt replaced Claude Code's own agent prompt. Claude drafted Amendment 10.
+- **Learning and uncertainty:** The JSON output's total_cost_usd is a list-price figure, not a bill (Northeastern plan). Unknown until the full run: whether 320 calls fit within the usage limit.
+- **Traceable process:** Amendment 10 committed in this commit, before any claude -p code or pilot call.
+- **Next:** Claude Code builds the claude -p backend with mocked tests; dry run; full run.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)

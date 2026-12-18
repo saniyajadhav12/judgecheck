@@ -361,3 +361,20 @@ analysis (§7–9) is unchanged.
      manual coding is done before seeing any flip results.
 - **Run interruption:** the first run stopped after 12 completed calls and
   was resumed; no call was repeated.
+
+  ### Amendment 10 — 2026-12-18
+Added after the Gemini pilot and before any Claude pilot call. Reason: the capstone specification requires model calls through `claude -p` (no API key); Professor Brown approved this plan on 2026-12-17. The Gemini pilot (results/raw_calls.jsonl, commit dbe164c) is unchanged and remains the Gemini dataset, labelled as predating the capstone spec. No decision rule in §9 is changed.
+
+**Model and invocation.** Each call runs `claude -p --system-prompt <SYSTEM_INSTRUCTION> --tools "" --safe-mode --no-session-persistence --model sonnet --output-format json`, with the user message (build_user_message(code), unchanged) on stdin. The system instruction is Amendment 7's, verbatim. No --json-schema, so the strict parser is tested as before. Effort and sampling settings are left at defaults. The resolved model name is recorded from the JSON output (`modelUsage`); in the trial it was claude-sonnet-5-5 (Claude Code 2.1.349).
+
+**Isolation.** Every call runs in a newly created empty temporary directory, with tools disabled and --safe-mode (no CLAUDE.md, skills, MCP servers or plugins), so the model cannot read repository files. Authentication is the Northeastern login; the run refuses to start if ANTHROPIC_API_KEY is set.
+
+**Parsing and retries.** The answer text is the JSON output's `result` field, parsed by the unchanged strict parser, with one retry on a malformed answer (§2). A non-zero exit code, `is_error: true`, or CLI output that is not valid JSON counts as an API error, retried with the existing backoff (up to 6 attempts), then recorded as api_error. A usage-limit error stops the run; the resumable design continues it later without repeating completed calls.
+
+**Plan, pacing, logging.** The same 320 calls in the same shuffled order (Amendment 7, Amendment 8), at most 12 requests per minute. Log: results/claude/raw_calls.jsonl, every attempt recorded as for Gemini, keeping the CLI's result, model name, duration, stop reason, error flag and usage; `credential_expires_at` is dropped.
+
+**Analysis.** The pre-registered analysis (§9) and the Amendment 9 exploratory analyses are applied unchanged to the Claude log, with outputs under results/claude/. Manual reason coding is not repeated for Claude (time); the automatic keyword check still runs.
+
+**Cross-model comparison (exploratory, descriptive only, fixed before any Claude pilot call).** For each of the 120 transformed variants, whether it flipped relative to that model's own reference verdict, for Gemini and for Claude: counts flipped by both, by Gemini only, by Claude only, by neither, per transform and version. Also bug detection per problem for both models (detected by both / one / neither). No significance test.
+
+**Trial.** On 2026-12-18, three trial calls (HumanEval/53 correct, HumanEval/53 with a hand-made `x - y` bug, HumanEval/55 correct; none of them pilot problems) checked the invocation. All returned strict JSON with the expected verdicts. They are excluded from all analyses.
