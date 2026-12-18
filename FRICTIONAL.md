@@ -301,6 +301,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Report saved as reports/frictional-audit-2.md; audited revision fbf18b5.
 - **Next:** README rewrite (Install, Usage, Test, License sections), then replay mode.
 
+## 2026-12-18 · 12:56 PM — Model switch to claude -p, approved (replies received 2026-12-17, logged next day)
+- **Attempts:** Asked the TA whether a Gemini free-tier live run was acceptable under the capstone spec, and whether the final paper is still due. Then emailed Professor Brown to confirm the plan and ask about the paper.
+- **Friction and response:** The TA pointed out that the spec says model calls go through `claude -p` (or a local open-weights model), and that the instructor runs the project with no API key, so a Gemini-only live run would not work on his machine. He suggested adding a `claude -p` backend, rerunning the pilot on Claude, and keeping the Gemini pilot as recorded data. Professor Brown confirmed: add the backend, rerun on Claude, and keep the Gemini results clearly labelled as predating the capstone spec. He did not answer the paper question. I was unwell on the evening of 2026-12-17 and paused work until today.
+- **Human and AI contributions:** Claude drafted both messages; I softened the wording of the email to Professor Brown, which read as curt. Claude flagged a validity risk the TA did not mention: `claude -p` runs Claude Code, an agent with tools, so run from inside the repo it could read results/ or PREREGISTRATION.md. It has to run in an empty folder with tools disabled.
+- **Learning and uncertainty:** Still unknown: the exact `claude -p` flags on my machine, its speed, and whether 320 calls fit the usage limit. The manual trial will check these.
+- **Traceable process:** Decision recorded before any claude -p code or call. The Gemini pilot stays as committed (dbe164c).
+- **Next:** Check the Claude CLI setup and flags, run a few manual claude -p calls on the dry-run problems, then write Amendment 10 before any pilot call.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
