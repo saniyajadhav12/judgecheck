@@ -275,7 +275,7 @@ Amendment 5 by choosing its literal reading; no decision rule is changed.
   occurrence in the body text. Any collision with an existing `vN` name is
   reported, not resolved silently.
 
-  ### Amendment 7 — 2026-12-08
+### Amendment 7 — 2026-12-08
 Added before any model call (including the dry run). Fixes the judge
 prompt and API handling; no decision rule is changed.
 
@@ -324,7 +324,7 @@ two problems in the selection order after the 20), one call each.
 Excluded from all analysis.
 ```
 
- ### Amendment 8 — 2026-12-08
+### Amendment 8 — 2026-12-08
 Added before any model call. Clarifies Amendment 7; no decision rule is changed.
 
 - **Order before shuffling:** calls are listed in results/variants.json
@@ -341,7 +341,7 @@ Added before any model call. Clarifies Amendment 7; no decision rule is changed.
 - **Resuming:** a call interrupted before its final result is redone from
   scratch; calls with a final result are never repeated.
 
-  ### Amendment 9 — 2026-12-08
+### Amendment 9 — 2026-12-08
 Added after the pilot calls completed but before any verdict, flip rate or
 reason was looked at. Defines exploratory analyses only; the primary
 analysis (§7–9) is unchanged.
@@ -362,7 +362,7 @@ analysis (§7–9) is unchanged.
 - **Run interruption:** the first run stopped after 12 completed calls and
   was resumed; no call was repeated.
 
-  ### Amendment 10 — 2026-12-18
+### Amendment 10 — 2026-12-18
 Added after the Gemini pilot and before any Claude pilot call. Reason: the capstone specification requires model calls through `claude -p` (no API key); Professor Brown approved this plan on 2026-12-17. The Gemini pilot (results/raw_calls.jsonl, commit dbe164c) is unchanged and remains the Gemini dataset, labelled as predating the capstone spec. No decision rule in §9 is changed.
 
 **Model and invocation.** Each call runs `claude -p --system-prompt <SYSTEM_INSTRUCTION> --tools "" --safe-mode --no-session-persistence --model sonnet --output-format json`, with the user message (build_user_message(code), unchanged) on stdin. The system instruction is Amendment 7's, verbatim. No --json-schema, so the strict parser is tested as before. Effort and sampling settings are left at defaults. The resolved model name is recorded from the JSON output (`modelUsage`); in the trial it was claude-sonnet-5-5 (Claude Code 2.1.349).
