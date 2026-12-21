@@ -406,6 +406,18 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** All four fixes in this commit; this commit's hash is the one submitted.
 - **Next:** Update the hash in the course-repo PR and the submission PDF, submit on Canvas, write the reflection.
 
+## 2026-12-20 · 09:01 PM — REFLECTION (written right after submitting)
+
+- **Submitted:** Canvas, 2026-12-20 08:53 PM; final commit e41a4a99e85b24f78b987d6750775b7fa10832ca; PR #1; course-repo PR #7; video https://youtu.be/PfUrcMoF3ZI. This entry was written after submission, so it is not part of that commit.
+
+- **What actually happened vs. my prediction:** I predicted 18–20 hours, compared to my initial estimate of 8–10 hours. I ended up spending approximately 16 hours over 17–20 December, estimated from my commit times and breaks. The unexpected switch to Claude and the additional work involved in recording the final video made the process more challenging than I initially expected. I predicted that the Frictional audit would flag timestamp inconsistencies. It did not, but manually comparing my journal with the git log helped me identify several.
+
+- **What broke and how I fixed it:** The Gemini-only pilot did not meet the capstone specification's claude -p requirement, so I implemented a new backend and reran the pilot using Claude (Amendment 10). Claude broke the JSON contract on 38 of 349 attempts, which my strict parser caught. Two break attempts got through because of a stale record and gaps in the tests. I documented these rather than changing the implementation after seeing the results. The container audit stopped at its network check. I also faced difficulties recording my narration, so the video introduction and closing use a disclosed AI voice.
+
+- **Where Claude's output was wrong or needed my judgment:** For example, Claude (chat) told me my HumanEval/64 baseline runs disagreed, but the raw log showed two valid "incorrect" runs and three malformed ones; I checked the log before accepting it. I realized that I could not rely entirely on automated checks or AI-generated interpretations. For example, the Frictional audit did not identify timestamp inconsistencies that I found through manual verification. I also had to distinguish between mutants that were demonstrably incorrect and those that were only possibly equivalent, rather than treating all five mutants as incorrect. These experiences reinforced the importance of checking the underlying evidence instead of accepting an interpretation just because it sounded convincing.
+
+- **What I'd do differently:** I would read the final capstone specification more carefully before making technical decisions, particularly when selecting the model backend. I would also record journal entries immediately after completing each task and start working on the final video earlier. From an experimental perspective, I would include more problems and models and improve the test coverage to strengthen the reliability of the ground truth.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
