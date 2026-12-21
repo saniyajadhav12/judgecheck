@@ -62,6 +62,8 @@ Other failure modes are named in the [human card](judgecheck.card.md): model dri
 
 ## Demo
 
+**Video (5:19):** https://youtu.be/PfUrcMoF3ZI, including an uncut live terminal run of the tests, a real claude -p dry run, the analysis, the ethics gate and the test-gap check.
+
 Reproduce every result from a fresh clone, with no model and no API key:
 
     git clone https://github.com/saniyajadhav12/judgecheck.git && cd judgecheck

@@ -390,6 +390,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** PR https://github.com/saniyajadhav12/judgecheck/pull/1; case study in 6b6e806.
 - **Next:** Record the video; then merge the PR, take the final commit hash, add the course-repo README, submit on Canvas and write the reflection.
 
+## 2026-12-20 · 08:15 PM — Explainer video
+- **Attempts:** Recorded the live terminal run as one uncut take with my own narration (second take, 4:14; first take kept as backup). Built the intro and closing with the Brutalist pipeline from my script and screenshots, then joined intro + live run + closing (final 5:19). Uploaded unlisted: https://youtu.be/PfUrcMoF3ZI
+- **Friction and response:** Recording my own narration for the intro and closing went badly, so those parts use an AI voice (Kokoro af_bella), changed to "a project by Saniya" so it never claims to be me, and disclosed in the video description. The pipeline's visual QC first blocked the wide screenshots; they were placed whole on a cream background, uncropped. The first join used the old take; I swapped in the new one and only the join was redone.
+- **Human and AI contributions:** I wrote the script, recorded and narrated the live run, and chose the screenshots. Claude Code built the narrated parts and the join with the Brutalist pipeline, kept the live run untouched (one constant volume gain only, logged), and verified length, joins and loudness. Claude (chat) caught that S4 shows 8 Gemini-only flips, so "11" plays only over S3.
+- **Learning and uncertainty:** The live run is the graded uncut segment; the build log and filter graph are in ~/AI_Workspace/judgecheck-video/ (outside the repo, since the media files are large).
+- **Traceable process:** Video link added to README.md and docs/CASE_STUDY.md in this commit; RUN_LOG.md includes the recording runs.
+- **Next:** Course-repo README, Canvas submission, reflection.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)

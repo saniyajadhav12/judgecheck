@@ -108,6 +108,7 @@ The dated record of every decision is in [FRICTIONAL.md](FRICTIONAL.md).
 
 ## Evidence trail
 
+- [Video walkthrough (5:19)](https://youtu.be/PfUrcMoF3ZI): uncut live terminal run
 - [PREREGISTRATION.md](PREREGISTRATION.md): design, decision rules, 10 dated amendments
 - [results/raw_calls.jsonl](results/raw_calls.jsonl), [results/claude/raw_calls.jsonl](results/claude/raw_calls.jsonl): every model attempt, unedited
 - [results/manual_reason_coding.csv](results/manual_reason_coding.csv): my reason coding, committed before viewing flip results
