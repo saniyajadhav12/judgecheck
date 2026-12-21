@@ -115,13 +115,25 @@ The dated record of every decision is in [FRICTIONAL.md](FRICTIONAL.md).
 - [VERIFICATION.md](VERIFICATION.md), [docs/HONEST_RUN.md](docs/HONEST_RUN.md), [docs/judgecheck.card.md](docs/judgecheck.card.md), [CLAUDE.md](CLAUDE.md), [RUN_LOG.md](RUN_LOG.md)
 - [FRICTIONAL.md](FRICTIONAL.md): timestamped predictions, decisions and corrections; git history shows the order
 
+## Repository layout
+
+- `judgecheck/`: the Python package (the source code; `src/` in the course template)
+- `tests/`: 220 tests, all mocked (no model, no network)
+- `scripts/`: ethics gate, break attempts, malformed-answer breakdown, mutant check
+- `data/`: HumanEval dataset and its licence
+- `results/`: generated outputs (`output/` in the course template): raw model logs (records) plus analyses and tables; `results/claude/` holds the Claude pilot
+- `reports/`: gate and audit outputs (Frictional audits, ethics gate, break attempts)
+- `docs/`: human card, honest run, case study
+- `CLAUDE.md` (AI instructions), `VERIFICATION.md` (signed attestation), `PREREGISTRATION.md`, `FRICTIONAL.md`, `RUN_LOG.md`
+- `promptfoo-trial/`: an earlier tool trial, kept as evidence
+
 ## License
 
 Code: MIT ([LICENSE](LICENSE)). HumanEval data: MIT, © OpenAI ([data/LICENSE-HumanEval](data/LICENSE-HumanEval)).
 
 ## AI Use Disclosure
 
-**Tool(s) used:** Claude (claude.ai) for planning, experimental design, review and documentation drafts; Claude Code for implementation and tests; ChatGPT for methodological discussion and some documentation; Claude Sonnet 5.5 and Gemini 3.5 Flash-Lite as the models under test.
+**Tool(s) used:** Claude (claude.ai) for planning, experimental design, review and documentation drafts; Claude Code for implementation and tests; ChatGPT for methodological discussion and some documentation; Claude Sonnet 5.5 and Gemini 3.5 Flash-Lite as the models under test. For the video: the Brutalist pipeline (run through Claude Code) built the intro and closing, narrated by the Kokoro text-to-speech voice; the live terminal run is my own recording and narration.
 
 **Portions assisted:** Experimental design, pre-registration wording, implementation, tests, statistical analysis code, break-attempt and gate scripts, README, card and attestation drafts.
 

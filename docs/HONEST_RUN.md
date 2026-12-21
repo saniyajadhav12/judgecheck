@@ -62,3 +62,55 @@ What this means: JudgeCheck's ground truth ("passes HumanEval's tests") would sc
 - **Whether results hold tomorrow.** Both pilots ran once, on one date, with one model version; a rerun is a new dataset.
 
 The human call handed back: deciding what "correct" means for borderline inputs, and whether a model's disagreement with the tests is a false alarm or a better answer.
+
+## 6. Real terminal output (pasted verbatim, 2026-12-20)
+
+    $ python -m pytest -q
+    220 passed in 62.89s (0:01:02)
+
+    $ ./scripts/ethics_gate.sh
+    == Privacy ==
+      PASS    no 'AIza[0-9A-Za-z_-]{30,}' in any commit
+      PASS    no 'sk-ant-[0-9A-Za-z_-]{20,}' in any commit
+      PASS    no 'ANTHROPIC_API_KEY=[A-Za-z0-9]' in any commit
+      PASS    no 'GEMINI_API_KEY=[A-Za-z0-9]' in any commit
+      PASS    no .env, key or credential files tracked
+      PASS    .env files are gitignored
+      PASS    no untracked files outside .gitignore
+      PASS    no credential fields in the Claude logs
+    == Honesty ==
+      PASS    results/results_table.md regenerates byte-identically
+      PASS    results/claude/results_table.md regenerates byte-identically
+      PASS    results/claude/analysis.json regenerates byte-identically
+      PASS    results/claude/cross_model.md regenerates byte-identically
+      PASS    results/analysis.json regenerates (ignoring the manual_coding_sheet_written flag)
+    
+    ETHICS GATE: PASS
+
+    $ python scripts/malformed_breakdown.py results/claude/raw_calls.jsonl
+    results/claude/raw_calls.jsonl: 38 malformed of 349 attempts
+       8 x keys: missing [], extra ['note']
+       6 x keys: missing [], extra ['reason_note']
+       4 x not a single JSON value: Expecting value: line 1 column 1 (char 0)
+       4 x keys: missing [], extra ['}']
+       4 x keys: missing [], extra ['confidence_note']
+       3 x keys: missing [], extra ['extra']
+       1 x not a single JSON value: Unterminated string starting at: line 1 column 325 (char 324)
+       1 x not a single JSON value: Unterminated string starting at: line 1 column 264 (char 263)
+       1 x keys: missing [], extra ['extra_note']
+       1 x keys: missing [], extra ['hmm']
+       1 x keys: missing [], extra ['tool_calls']
+       1 x not a single JSON value: Unterminated string starting at: line 1 column 263 (char 262)
+       1 x keys: missing ['confidence'], extra []
+       1 x keys: missing [], extra ['reason_detail']
+       1 x not a single JSON value: Unterminated string starting at: line 1 column 229 (char 228)
+
+    $ python scripts/mutant_examples_check.py
+    HumanEval/31  n < 2  -> n <= 2: BEHAVES DIFFERENTLY
+        input 2: canonical True, mutant False
+    HumanEval/31  n - 1  -> n - 0: no difference on these inputs (possibly equivalent)
+    HumanEval/31  n < 2  -> n < 3: BEHAVES DIFFERENTLY
+        input 2: canonical True, mutant False
+    HumanEval/46  n < 4  -> n <= 4: BEHAVES DIFFERENTLY
+        input 4: canonical 2, mutant 'IndexError'
+    HumanEval/46  n < 4  -> n < 3: no difference on these inputs (possibly equivalent)

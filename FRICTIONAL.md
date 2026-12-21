@@ -398,6 +398,14 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 - **Traceable process:** Video link added to README.md and docs/CASE_STUDY.md in this commit; RUN_LOG.md includes the recording runs.
 - **Next:** Course-repo README, Canvas submission, reflection.
 
+## 2026-12-20 · 08:47 PM — Pre-submission check against the spec
+- **Attempts:** Went through every requirement in the capstone spec and the Frictional audit announcement against the repository before submitting.
+- **Friction and response:** Four gaps: (1) my Gemini key still sat in local .env files (never committed, but the spec disallows keys in .env), so I deleted them; (2) the AI Use Disclosure did not mention the video tools, so I added the Brutalist pipeline and the Kokoro voice in README.md and FRICTIONAL.md; (3) HONEST_RUN.md described more terminal output than it pasted, so I appended the real output of the tests, the ethics gate, the malformed-answer breakdown and the mutant check; (4) I added a repository-layout section mapping my folders to the course template.
+- **Human and AI contributions:** Claude (chat) compared the spec with the repository and listed the gaps; I decided to fix them before submitting, even though it changes the final commit hash.
+- **Learning and uncertainty:** "Never committed" and "not present" are different standards; the spec asks for the second.
+- **Traceable process:** All four fixes in this commit; this commit's hash is the one submitted.
+- **Next:** Update the hash in the course-repo PR and the submission PDF, submit on Canvas, write the reflection.
+
 ---
 
 ## Commit index (added 2026-12-17, from `git log`, US Eastern)
@@ -434,7 +442,7 @@ All times US Eastern. Entries are written as the work happens; nothing is backfi
 
 ## AI USE DISCLOSURE
 
-**Tool(s) used:** Claude (claude.ai) for planning, experimental design and documentation; Claude Code for implementation; ChatGPT for methodological discussions and documentation.
+**Tool(s) used:** Claude (claude.ai) for planning, experimental design and documentation; Claude Code for implementation; ChatGPT for methodological discussions and documentation. For the explainer video: the Brutalist pipeline (run through Claude Code) and the Kokoro text-to-speech voice for the intro and closing; the live terminal run is my own recording and narration.
 
 **Portions assisted:** Research question refinement, experimental design, pre-registration, prompt development, mutation and transformation implementation, testing, statistical analysis, README and reflection writing.
 
